@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: beautypro
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    envVars:
+      - key: APP_TIMEZONE
+        value: America/Sao_Paulo
+      - key: AUTO_INSTALL_DB
+        value: "1"
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
