@@ -22,6 +22,7 @@ Plataforma completa em **HTML, CSS, JavaScript, PHP e MySQL** desenvolvida para 
 | Perfil | Endereço | Login | Senha |
 |---|---|---|---|
 | **Vitrine da Plataforma** | `http://localhost:8000/` | — | — |
+| **Controle Total (`/admin`)** | `http://localhost:8000/admin` | `super@beautypro.com` | `123456` |
 | **Portal Geral do Profissional** | `http://localhost:8000/profissional` | `camila@beautypro.com` | `123456` |
 | **Super-Admin (dono do sistema)** | `http://localhost:8000/plataforma` | `super@beautypro.com` | `123456` |
 | **Site Salão 1 (BeautyPro)** | `http://localhost:8000/beautypro-studio` | — | — |

@@ -43,6 +43,11 @@ try {
         platform_route(array_slice($seg, 1));
         exit;
     }
+    if ($seg[0] === 'admin') {
+        require APP . '/controllers/master_admin.php';
+        master_admin_route(array_slice($seg, 1));
+        exit;
+    }
     if ($seg[0] === 'profissional') {
         require APP . '/controllers/professional.php';
         pro_global_entry();

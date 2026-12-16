@@ -396,7 +396,7 @@ function active_identity(): ?array
         'client' => $salon ? url($salon['slug'] . '/minha-conta') : url(),
         'pro'    => $salon ? url($salon['slug'] . '/profissional') : url('profissional'),
         'admin'  => $salon ? url($salon['slug'] . '/admin') : url(),
-        'super'  => url('plataforma'),
+        'super'  => url('admin'),
     };
     return [
         'role'       => $role,
