@@ -9,7 +9,7 @@ $db = $cfg['db'];
 
 echo "Conectando ao MySQL em {$db['host']}:{$db['port']}...\n";
 $opts = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC];
-$dbName = preg_replace('/[^a-zA-Z0-9_]/', '', $db['name']);
+$dbName = preg_replace('/[^a-zA-Z0-9_-]/', '', $db['name']);
 
 try {
     $pdo = new PDO("mysql:host={$db['host']};port={$db['port']};dbname={$dbName};charset=utf8mb4", $db['user'], $db['pass'], $opts);

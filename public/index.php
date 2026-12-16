@@ -88,9 +88,16 @@ try {
     };
 } catch (PDOException $ex) {
     http_response_code(500);
-    $msg = str_contains($ex->getMessage(), 'Unknown database') || str_contains($ex->getMessage(), 'refused')
-        ? 'Banco de dados não configurado. Rode "php database/install.php" e verifique config/config.php.'
-        : 'Erro no banco de dados.';
+    $err = $ex->getMessage();
+    if (str_contains($err, "doesn't exist") || str_contains($err, 'Base table or view not found')) {
+        $msg = 'Tabelas ainda não instaladas no banco. Defina AUTO_INSTALL_DB=1 no Render ou rode "php database/install.php".';
+    } elseif (str_contains($err, 'Unknown database') || str_contains($err, 'refused') || str_contains($err, 'getaddrinfo')) {
+        $msg = 'Não foi possível conectar ao MySQL. Verifique DB_HOST, DB_PORT e DB_NAME nas variáveis de ambiente.';
+    } elseif (str_contains($err, 'Access denied')) {
+        $msg = 'Acesso negado ao MySQL. Verifique DB_USER e DB_PASS nas variáveis de ambiente.';
+    } else {
+        $msg = 'Erro no banco de dados: ' . $err;
+    }
     error_log((string)$ex);
     view('errors/404', ['msg' => $msg], 'plain');
 }
