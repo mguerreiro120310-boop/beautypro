@@ -91,12 +91,16 @@
     });
   });
 
-  // Pré-visualização de upload de imagem
+  // Pré-visualização de upload de imagem (suporta segundo alvo simultâneo via data-preview-also)
   document.querySelectorAll('input[type=file][data-preview]').forEach(inp => {
     inp.addEventListener('change', () => {
       const f = inp.files[0];
-      const box = document.getElementById(inp.dataset.preview);
-      if (f && box) box.innerHTML = `<img src="${URL.createObjectURL(f)}" alt="">`;
+      if (!f) return;
+      const src = URL.createObjectURL(f);
+      [inp.dataset.preview, inp.dataset.previewAlso].filter(Boolean).forEach(id => {
+        const box = document.getElementById(id);
+        if (box) box.innerHTML = `<img src="${src}" alt="">`;
+      });
     });
   });
 
@@ -183,7 +187,7 @@
     });
   });
 
-  // Predefinições de dias operacionais
+  // Predefinições de dias operacionais (com destaque visual do botão ativo)
   document.querySelectorAll('[data-day-preset]').forEach(btn => {
     btn.addEventListener('click', e => {
       e.preventDefault();
@@ -191,6 +195,31 @@
       document.querySelectorAll('input[name="work_days[]"]').forEach(cb => {
         cb.checked = set.has(cb.value);
       });
+      btn.parentElement.querySelectorAll('[data-day-preset]').forEach(x => x.classList.toggle('active', x === btn));
+    });
+  });
+
+  // Copiar link de compartilhamento com feedback visual
+  document.querySelectorAll('[data-copy-url]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      const full = new URL(btn.dataset.copyUrl, window.location.origin).href;
+      const done = () => {
+        const prev = btn.textContent;
+        btn.textContent = 'Link copiado ✓';
+        setTimeout(() => { btn.textContent = prev; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(full).then(done).catch(() => {});
+      } else {
+        const tmp = document.createElement('input');
+        tmp.value = full;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        tmp.remove();
+        done();
+      }
     });
   });
   // Pré-visualização instantânea do tema de cores

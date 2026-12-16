@@ -61,7 +61,7 @@ $totalSpent = array_sum(array_map(fn($r) => $r['status'] === 'concluido' ? (floa
               <span class="badge badge-<?= e($a['status']) ?>"><?= status_label($a['status']) ?></span>
             </div>
             <p><?= weekday_name((int)date('w', strtotime($a['start_at']))) ?>, <?= dt_br($a['start_at'], 'd/m/Y') ?> das <?= dt_br($a['start_at'], 'H:i') ?> às <?= dt_br($a['end_at'], 'H:i') ?> (<?= (int)$a['duration_min'] ?> min)</p>
-            <p style="margin-top:2px">Profissional: <strong><?= e($a['pro_name']) ?></strong><?= $loc ? ' · Local: ' . e($loc) : '' ?></p>
+            <p style="margin-top:2px">Profissional: <a href="<?= s_url('equipe/' . (int)$a['professional_id']) ?>"><strong><?= e($a['pro_name']) ?></strong></a><?= $loc ? ' · Local: ' . e($loc) : '' ?></p>
             <strong style="color:var(--dark);font-size:16px"><?= money($a['price']) ?></strong>
           </div>
           <?php if (strtotime($a['start_at']) > time()): ?>

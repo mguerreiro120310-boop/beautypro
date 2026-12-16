@@ -92,31 +92,49 @@ function book_appointment(array $salon, array $client, array $data): array
     if ($proId) $candidates = array_values(array_filter($candidates, fn($p) => (int)$p['id'] === $proId));
     if (!$candidates) return [false, 'Profissional indisponível para este serviço.', 0];
 
-    $chosen = null;
-    foreach ($candidates as $p) {
-        if (in_array($time, available_slots($salon, $p, (int)$service['duration_min'], $date, $resId), true)) {
-            $chosen = $p;
-            break;
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        $chosen = null;
+        foreach ($candidates as $p) {
+            // Bloqueia linhas do profissional na data para evitar agendamento simultâneo no mesmo horário
+            q(
+                "SELECT id FROM appointments WHERE salon_id=? AND professional_id=? AND start_at BETWEEN ? AND ? FOR UPDATE",
+                [$salon['id'], $p['id'], "$date 00:00:00", "$date 23:59:59"]
+            );
+            if (in_array($time, available_slots($salon, $p, (int)$service['duration_min'], $date, $resId), true)) {
+                $chosen = $p;
+                break;
+            }
         }
-    }
-    if (!$chosen) return [false, 'Este horário acabou de ficar indisponível. Escolha outro.', 0];
+        if (!$chosen) {
+            $pdo->rollBack();
+            return [false, 'Este horário acabou de ficar indisponível. Escolha outro.', 0];
+        }
 
-    $start = "$date $time:00";
-    $end = date('Y-m-d H:i:s', strtotime($start) + (int)$service['duration_min'] * 60);
+        $start = "$date $time:00";
+        $end = date('Y-m-d H:i:s', strtotime($start) + (int)$service['duration_min'] * 60);
 
-    if ($existing) {
+        if ($existing) {
+            q(
+                "UPDATE appointments SET service_id=?, professional_id=?, start_at=?, end_at=?, price=?, status='agendado'
+                 WHERE id=?",
+                [$serviceId, $chosen['id'], $start, $end, $service['price'], $existing['id']]
+            );
+            $pdo->commit();
+            return [true, 'Horário remarcado com sucesso!', (int)$existing['id']];
+        }
+
         q(
-            "UPDATE appointments SET service_id=?, professional_id=?, start_at=?, end_at=?, price=?, status='agendado'
-             WHERE id=?",
-            [$serviceId, $chosen['id'], $start, $end, $service['price'], $existing['id']]
+            'INSERT INTO appointments (salon_id, client_id, professional_id, service_id, start_at, end_at, price)
+             VALUES (?,?,?,?,?,?,?)',
+            [$salon['id'], $client['id'], $chosen['id'], $serviceId, $start, $end, $service['price']]
         );
-        return [true, 'Horário remarcado com sucesso!', (int)$existing['id']];
+        $newId = (int)$pdo->lastInsertId();
+        $pdo->commit();
+        return [true, 'Agendamento confirmado! Te esperamos.', $newId];
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $e;
     }
-
-    q(
-        'INSERT INTO appointments (salon_id, client_id, professional_id, service_id, start_at, end_at, price)
-         VALUES (?,?,?,?,?,?,?)',
-        [$salon['id'], $client['id'], $chosen['id'], $serviceId, $start, $end, $service['price']]
-    );
-    return [true, 'Agendamento confirmado! Te esperamos.', (int)db()->lastInsertId()];
 }

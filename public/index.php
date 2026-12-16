@@ -10,6 +10,12 @@ if (PHP_SAPI === 'cli-server') {
 
 require dirname(__DIR__) . '/app/bootstrap.php';
 
+if (!headers_sent()) {
+    header('X-Frame-Options: SAMEORIGIN');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+}
+
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $base = base_path();
 if ($base !== '' && str_starts_with($path, $base)) $path = substr($path, strlen($base));
@@ -30,7 +36,7 @@ try {
     if ($seg[0] === 'encerrar-sessao') {
         auth_logout();
         flash('info', 'Sessão encerrada com segurança.');
-        redirect($_GET['voltar'] ?? url());
+        redirect(safe_redirect_target($_GET['voltar'] ?? '', url()));
     }
     if ($seg[0] === 'plataforma') {
         require APP . '/controllers/platform.php';

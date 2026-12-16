@@ -34,7 +34,7 @@
                          onchange="this.closest('.svc-card').classList.toggle('is-on', this.checked)">
                   Ativo na minha agenda (<?= (int)$sv['duration_min'] ?> min)
                 </label>
-                <?php if ($isMine || $checked): ?>
+                <?php if ($isMine): ?>
                   <a class="btn btn-sm btn-link" href="?editar=<?= (int)$sv['id'] ?>">Editar</a>
                 <?php endif; ?>
               </div>

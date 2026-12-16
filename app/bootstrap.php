@@ -96,6 +96,16 @@ function back(): never
     redirect($_SERVER['HTTP_REFERER'] ?? url());
 }
 
+/** Garante que redirecionamentos vindos de query strings sejam apenas caminhos internos */
+function safe_redirect_target(?string $target, string $fallback): string
+{
+    $target = trim((string)$target);
+    if ($target === '' || !str_starts_with($target, '/') || str_starts_with($target, '//') || str_starts_with($target, '/\\')) {
+        return $fallback;
+    }
+    return $target;
+}
+
 // ---------------------------------------------------------------- Saída
 function e(mixed $v): string
 {
@@ -243,6 +253,36 @@ function validate_login_input(string $email, string $password): ?string
         return 'A senha deve ter no máximo ' . LOGIN_PASS_MAX . ' caracteres.';
     }
     return null;
+}
+
+function login_rate_blocked(string $scope): ?string
+{
+    $rec = $_SESSION['login_rate'][$scope] ?? null;
+    if (!$rec) return null;
+    if (time() - ($rec['first'] ?? 0) > 300) {
+        unset($_SESSION['login_rate'][$scope]);
+        return null;
+    }
+    if (($rec['count'] ?? 0) >= 6) {
+        $wait = max(1, (int)ceil((300 - (time() - $rec['first'])) / 60));
+        return "Muitas tentativas de login. Aguarde {$wait} minuto(s) e tente novamente.";
+    }
+    return null;
+}
+
+function login_rate_fail(string $scope): void
+{
+    $rec = $_SESSION['login_rate'][$scope] ?? null;
+    if (!$rec || time() - ($rec['first'] ?? 0) > 300) {
+        $_SESSION['login_rate'][$scope] = ['count' => 1, 'first' => time()];
+    } else {
+        $_SESSION['login_rate'][$scope]['count']++;
+    }
+}
+
+function login_rate_clear(string $scope): void
+{
+    unset($_SESSION['login_rate'][$scope]);
 }
 
 function auth_sig(string $role, int $id, ?int $salonId, string $passwordHash): string

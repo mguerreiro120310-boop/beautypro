@@ -206,14 +206,16 @@ function site_login(): void
         csrf_check();
         $email = strtolower((string)input('email'));
         $pass  = (string)input('password');
-        $error = validate_login_input($email, $pass);
+        $error = login_rate_blocked('client_' . $s['id']) ?? validate_login_input($email, $pass);
         if (!$error) {
             $c = one('SELECT * FROM clients WHERE salon_id=? AND email=?', [$s['id'], $email]);
             if ($c && $c['password_hash'] && password_verify($pass, $c['password_hash'])) {
+                login_rate_clear('client_' . $s['id']);
                 auth_login('client', (int)$c['id'], (int)$s['id'], (string)$c['password_hash'], $c['theme_preference'] ?? null);
                 flash('success', 'Olá, ' . explode(' ', $c['name'])[0] . '!');
                 complete_pending_booking($s, $c);
             }
+            login_rate_fail('client_' . $s['id']);
             $error = 'E-mail ou senha de cliente inválidos.';
         }
     }

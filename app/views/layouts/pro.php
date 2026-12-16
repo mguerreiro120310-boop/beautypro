@@ -51,6 +51,7 @@ $menu = [
     <button type="button" class="sb-toggle" onclick="document.body.classList.toggle('sb-open')" aria-label="Menu">☰</button>
     <h1><?= e($menu[$cur][0] ?? 'Área do Profissional') ?></h1>
     <div class="topbar-user">
+      <a href="<?= s_url() ?>" class="btn btn-sm btn-outline">← Retornar ao site</a>
       <span class="badge <?= $pro['active'] ? 'badge-concluido' : 'badge-cancelado' ?>">
         <?= $pro['active'] ? 'Agenda aberta' : 'Agenda pausada' ?>
       </span>

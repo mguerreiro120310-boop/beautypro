@@ -2,6 +2,14 @@
 $statusOpts = ['agendado', 'confirmado', 'concluido', 'faltou', 'cancelado'];
 $locLabel   = trim(($pro['work_location'] ?: $s['address']) . ($pro['location_city'] ? ' · ' . $pro['location_city'] : ''));
 ?>
+<div class="toolbar" style="margin-bottom:-6px">
+  <span class="muted small">Resumo das suas atividades em <strong><?= e($s['name']) ?></strong></span>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" class="btn btn-sm btn-outline" data-copy-url="<?= e(s_url('equipe/' . (int)$pro['id'])) ?>">Copiar link do meu perfil</button>
+    <a class="btn btn-sm btn-outline" href="<?= s_url('equipe/' . (int)$pro['id']) ?>" target="_blank">Ver meu perfil público ↗</a>
+  </div>
+</div>
+
 <div class="stats">
   <div class="stat">
     <span>Atendimentos hoje</span>
@@ -56,6 +64,13 @@ $locLabel   = trim(($pro['work_location'] ?: $s['address']) . ($pro['location_ci
             </select>
             <button type="submit" class="btn btn-sm btn-primary">Salvar</button>
           </form>
+          <?php if (in_array($a['status'], ['agendado', 'confirmado'], true)): ?>
+            <form method="post" class="inline">
+              <?= csrf_field() ?><input type="hidden" name="action" value="status"><input type="hidden" name="id" value="<?= (int)$a['id'] ?>">
+              <input type="hidden" name="status" value="concluido">
+              <button type="submit" class="icon-btn ok" title="Concluir atendimento com 1 clique">✓</button>
+            </form>
+          <?php endif; ?>
         </div>
       <?php endforeach; ?>
     </div>

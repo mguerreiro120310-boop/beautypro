@@ -148,14 +148,16 @@ function pro_login(): void
         csrf_check();
         $email = strtolower((string)input('email'));
         $pass  = (string)input('password');
-        $error = validate_login_input($email, $pass);
+        $error = login_rate_blocked('pro_' . $s['id']) ?? validate_login_input($email, $pass);
         if (!$error) {
             $p = one('SELECT * FROM professionals WHERE salon_id=? AND email=?', [$s['id'], $email]);
             if ($p && $p['password_hash'] && password_verify($pass, $p['password_hash'])) {
+                login_rate_clear('pro_' . $s['id']);
                 auth_login('pro', (int)$p['id'], (int)$s['id'], (string)$p['password_hash'], $p['theme_preference'] ?? null);
                 flash('success', 'Olá, ' . explode(' ', $p['name'])[0] . '!');
                 redirect(s_url('profissional'));
             }
+            login_rate_fail('pro_' . $s['id']);
             $error = 'E-mail ou senha de profissional inválidos.';
         }
     }
@@ -297,11 +299,13 @@ function pro_services(): void
             if ($name === '') {
                 flash('error', 'Informe o nome do serviço.');
             } elseif ($id) {
-                $own = one('SELECT * FROM services WHERE id=? AND salon_id=?', [$id, $sid]);
-                if ($own && ((int)$own['created_by_pro_id'] === $pid || one('SELECT 1 FROM professional_services WHERE professional_id=? AND service_id=?', [$pid, $id]))) {
-                    q('UPDATE services SET category=?, name=?, description=?, price=?, duration_min=?, active=? WHERE id=? AND salon_id=?',
-                        [$cat, $name, $desc, $price, $dur, $act, $id, $sid]);
-                    flash('success', 'Serviço atualizado!');
+                $own = one('SELECT * FROM services WHERE id=? AND salon_id=? AND created_by_pro_id=?', [$id, $sid, $pid]);
+                if ($own) {
+                    q('UPDATE services SET category=?, name=?, description=?, price=?, duration_min=?, active=? WHERE id=? AND salon_id=? AND created_by_pro_id=?',
+                        [$cat, $name, $desc, $price, $dur, $act, $id, $sid, $pid]);
+                    flash('success', 'Seu serviço foi atualizado!');
+                } else {
+                    flash('error', 'Apenas serviços criados por você podem ser editados aqui.');
                 }
             } else {
                 q(
@@ -344,7 +348,9 @@ function pro_services(): void
         ['Cabelo', 'Unhas', 'Maquiagem', 'Tratamentos', 'Sobrancelhas', 'Estética'],
         array_column($allServices, 'category')
     )));
-    $edit = ($eid = (int)input('editar', 0)) ? one('SELECT * FROM services WHERE id=? AND salon_id=?', [$eid, $sid]) : null;
+    $edit = ($eid = (int)input('editar', 0))
+        ? one('SELECT * FROM services WHERE id=? AND salon_id=? AND created_by_pro_id=?', [$eid, $sid, $pid])
+        : null;
 
     pro_view('services', compact('allServices', 'myIds', 'categories', 'edit'));
 }

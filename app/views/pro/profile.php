@@ -26,7 +26,7 @@ $proLoc = trim(($pro['work_location'] ?: $s['address']) . ($pro['location_city']
               <?php else: ?><span><?= e(initials($pro['name'])) ?></span><?php endif; ?>
             </div>
             <div class="form">
-              <label>Foto de perfil (upload)<input type="file" name="photo_file" accept="image/*" data-preview="pro-self-preview"></label>
+              <label>Foto de perfil (upload)<input type="file" name="photo_file" accept="image/*" data-preview="pro-self-preview" data-preview-also="live-av"></label>
               <label>ou link da imagem<input name="photo" value="<?= e($pro['photo']) ?>" placeholder="https://…"></label>
             </div>
           </div>

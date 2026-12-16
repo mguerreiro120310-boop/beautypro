@@ -106,5 +106,24 @@
   </div>
 </footer>
 <script src="<?= asset('js/site.js') ?>"></script>
+
+<nav class="mobile-tabbar" style="grid-template-columns:repeat(4,1fr)" aria-label="Navegação mobile">
+  <a href="<?= url() ?>" class="active">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    <span>Início</span>
+  </a>
+  <a href="#saloes">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M4 6h16v2H4zm2 4h12v10H6z"/></svg>
+    <span>Salões</span>
+  </a>
+  <a href="<?= url('cliente') ?>">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg>
+    <span>Cliente</span>
+  </a>
+  <a href="<?= url('profissional') ?>">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 6h-4V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-10-2h4v2h-4V4z"/></svg>
+    <span>Pro</span>
+  </a>
+</nav>
 </body>
 </html>
