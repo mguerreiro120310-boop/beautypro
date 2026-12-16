@@ -357,3 +357,12 @@ th { font-size: 12.2px; font-weight: 600; }
 .theme-dots { display: flex; gap: 4px; flex-shrink: 0; }
 .theme-dots i { width: 16px; height: 16px; border-radius: 50%; display: inline-block; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
 .theme-card strong { font-size: 13.5px; font-weight: 600; color: var(--dark); }
+
+
+/* Hierarquia tipográfica clara no Painel do Profissional */
+.sidebar nav a { font-size: 15px; padding: 12px 15px; }
+.topbar h1 { font-size: 26px; }
+.pro-sec-title { font-size: 21px !important; font-weight: 600; color: var(--dark); line-height: 1.25; }
+.pro-sec-sub { font-size: 13.5px; color: var(--muted); margin-top: 3px; font-weight: 400; }
+.svc-card h3 { font-size: 18px; font-weight: 600; }
+.svc-price { font-size: 19px; }

@@ -3,8 +3,8 @@
   <section class="panel">
     <div class="panel-head">
       <div>
-        <h2>Visual e cores do sistema</h2>
-        <p class="muted small">Escolha o tema de cores do seu painel e da navegação no site. Clique em uma cor para pré-visualizar na hora.</p>
+        <h2 class="pro-sec-title">Visual do seu painel</h2>
+        <p class="pro-sec-sub">Escolha a cor de sua preferência para navegar. Esta opção altera apenas a sua visualização pessoal.</p>
       </div>
     </div>
 
@@ -31,13 +31,8 @@
         <?php endforeach; ?>
       </div>
 
-      <label class="check" style="background:#faf7f8;padding:14px;border-radius:10px;margin-top:6px">
-        <input type="checkbox" name="apply_salon" value="1">
-        <span>Aplicar esta cor também como identidade principal da vitrine do salão (<strong><?= e($s['name']) ?></strong>) para todos os visitantes</span>
-      </label>
-
-      <div style="display:flex;justify-content:flex-end">
-        <button type="submit" class="btn btn-primary">Salvar Visual Escolhido</button>
+      <div style="display:flex;justify-content:flex-end;margin-top:8px">
+        <button type="submit" class="btn btn-primary">Salvar meu visual</button>
       </div>
     </form>
   </section>

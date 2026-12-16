@@ -6,7 +6,10 @@ $hasBreak = !empty($pro['break_start']) && !empty($pro['break_end']);
   <!-- Coluna esquerda: Configuração em 2 etapas -->
   <section class="panel" data-wizard>
     <div class="panel-head">
-      <h2>Definir horários disponíveis</h2>
+      <div>
+        <h2 class="pro-sec-title">Configurar meus horários</h2>
+        <p class="pro-sec-sub">Defina seus dias de trabalho, horário de entrada, saída e pausa.</p>
+      </div>
       <span class="tag" data-wlabel>Etapa 1 de 2</span>
     </div>
 
@@ -71,8 +74,10 @@ $hasBreak = !empty($pro['break_start']) && !empty($pro['break_end']);
   <!-- Coluna direita: Prévia visual dos próximos 7 dias preenchendo a tela -->
   <section class="panel">
     <div class="panel-head">
-      <h2>Prévia da agenda (próximos 7 dias)</h2>
-      <span class="muted small">Horários livres de 60 min</span>
+      <div>
+        <h2 class="pro-sec-title">Horários livres nos próximos 7 dias</h2>
+        <p class="pro-sec-sub">Prévia automática de como sua agenda aparece para os clientes.</p>
+      </div>
     </div>
     <div class="stack" style="gap:10px">
       <?php foreach ($preview as $day): ?>

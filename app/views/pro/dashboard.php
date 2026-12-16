@@ -28,8 +28,11 @@ $locLabel   = trim(($pro['work_location'] ?: $s['address']) . ($pro['location_ci
 <div class="grid-2">
   <section class="panel">
     <div class="panel-head">
-      <h2>Agenda de hoje (<?= count($todayList) ?>)</h2>
-      <a class="btn btn-sm btn-outline" href="<?= s_url('profissional/horarios') ?>">Ajustar horários</a>
+      <div>
+        <h2 class="pro-sec-title">Atendimentos de hoje (<?= count($todayList) ?>)</h2>
+        <p class="pro-sec-sub">Confirme ou finalize os serviços realizados hoje.</p>
+      </div>
+      <a class="btn btn-sm btn-outline" href="<?= s_url('profissional/horarios') ?>">Meus horários</a>
     </div>
     <?php if (!$todayList): ?><p class="empty">Nenhum atendimento agendado para hoje.</p><?php endif; ?>
     <div class="timeline">
@@ -60,8 +63,11 @@ $locLabel   = trim(($pro['work_location'] ?: $s['address']) . ($pro['location_ci
 
   <section class="panel">
     <div class="panel-head">
-      <h2>Próximos agendamentos (<?= count($upcoming) ?>)</h2>
-      <a class="btn btn-sm btn-link" href="<?= s_url('agendar') ?>" target="_blank">Link de agendamento ↗</a>
+      <div>
+        <h2 class="pro-sec-title">Próximos agendamentos (<?= count($upcoming) ?>)</h2>
+        <p class="pro-sec-sub">Clientes marcados com você nos próximos dias.</p>
+      </div>
+      <a class="btn btn-sm btn-link" href="<?= s_url('profissional/servicos') ?>">+ Adicionar serviço</a>
     </div>
     <?php if (!$upcoming): ?><p class="empty">Nenhum agendamento futuro registrado.</p><?php else: ?>
     <div class="table-wrap"><table>

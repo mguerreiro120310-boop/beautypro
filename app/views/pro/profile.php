@@ -6,14 +6,14 @@ $proLoc = trim(($pro['work_location'] ?: $s['address']) . ($pro['location_city']
   <div class="stack">
     <section class="panel" data-wizard>
       <div class="panel-head">
-        <h2>Editar perfil e localização</h2>
+        <h2 class="pro-sec-title">Meus dados e local de atendimento</h2>
         <span class="tag" data-wlabel>Etapa 1 de 3</span>
       </div>
 
       <ol class="wiz-steps">
         <li class="active" data-wstep="1" data-free="1"><span>1</span>Sobre e especialidades</li>
-        <li data-wstep="2" data-free="1"><span>2</span>Local do salão</li>
-        <li data-wstep="3" data-free="1"><span>3</span>Contato e acesso</li>
+        <li data-wstep="2" data-free="1"><span>2</span>Onde eu atendo</li>
+        <li data-wstep="3" data-free="1"><span>3</span>Contato e e-mail</li>
       </ol>
 
       <form method="post" enctype="multipart/form-data" class="form">
@@ -77,13 +77,8 @@ $proLoc = trim(($pro['work_location'] ?: $s['address']) . ($pro['location_city']
           </label>
 
           <label>
-            <span class="lbl-row">Ponto de referência ou informações adicionais <small class="char-count" data-for="pf-notes">0/180</small></span>
+            <span class="lbl-row">Ponto de referência ou observações <small class="char-count" data-for="pf-notes">0/180</small></span>
             <textarea id="pf-notes" name="location_notes" rows="2" maxlength="180" data-counter><?= e($pro['location_notes']) ?></textarea>
-          </label>
-
-          <label class="check">
-            <input type="checkbox" name="sync_salon_address" value="1">
-            Atualizar também o endereço principal do salão (<?= e($s['name']) ?>)
           </label>
 
           <div class="wiz-nav">

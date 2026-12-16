@@ -448,12 +448,7 @@ function pro_profile(): void
                  WHERE id=? AND salon_id=?',
                 [$name, $email ?: null, $phone, $insta, $role, $spec, $bio, $photo, $loc, $city, $notes, $pid, $sid]
             );
-            if (input('sync_salon_address') && $loc !== '') {
-                $full = trim($loc . ($city ? ' - ' . $city : ''), ' -');
-                q('UPDATE salons SET address=? WHERE id=?', [$full, $sid]);
-                $GLOBALS['salon']['address'] = $full;
-            }
-            flash('success', 'Perfil, especialidades e local do salão atualizados!');
+            flash('success', 'Seu perfil, especialidades e local de atendimento foram atualizados!');
         }
         redirect(s_url('profissional/perfil'));
     }
@@ -480,19 +475,7 @@ function pro_settings(): void
             $dbVal = $themeKey === 'padrao' ? null : $themeKey;
             q('UPDATE professionals SET theme_preference=? WHERE id=? AND salon_id=?', [$dbVal, $pid, $sid]);
             $_SESSION['theme'] = $themeKey;
-
-            if (input('apply_salon') && $themeKey !== 'padrao' && $themes[$themeKey]['primary']) {
-                q('UPDATE salons SET primary_color=?, secondary_color=? WHERE id=?', [
-                    $themes[$themeKey]['primary'],
-                    $themes[$themeKey]['dark'],
-                    $sid,
-                ]);
-                $GLOBALS['salon']['primary_color']   = $themes[$themeKey]['primary'];
-                $GLOBALS['salon']['secondary_color'] = $themes[$themeKey]['dark'];
-                flash('success', 'Visual "' . $themes[$themeKey]['label'] . '" aplicado ao seu painel e também ao site do salão!');
-            } else {
-                flash('success', 'Visual atualizado para "' . $themes[$themeKey]['label'] . '"!');
-            }
+            flash('success', 'Seu visual foi atualizado para "' . $themes[$themeKey]['label'] . '"!');
         } elseif ($action === 'password') {
             $cur = (string)input('current_password');
             $new = (string)input('new_password');

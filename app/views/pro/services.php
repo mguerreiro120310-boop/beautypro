@@ -3,10 +3,10 @@
   <section class="panel">
     <div class="panel-head">
       <div>
-        <h2>Serviços disponíveis</h2>
-        <p class="muted small">Marque os serviços que você realiza e clique em salvar.</p>
+        <h2 class="pro-sec-title">Serviços disponíveis no salão</h2>
+        <p class="pro-sec-sub">Marque abaixo os serviços que você realiza e clique em salvar.</p>
       </div>
-      <input type="search" id="pro-svc-search" placeholder="Buscar serviço…" style="max-width:220px">
+      <input type="search" id="pro-svc-search" placeholder="Filtrar serviços…" style="max-width:220px">
     </div>
 
     <?php if (!$allServices): ?>
@@ -42,7 +42,7 @@
           <?php endforeach; ?>
         </div>
         <div style="margin-top:20px;display:flex;justify-content:flex-end">
-          <button type="submit" class="btn btn-primary">Salvar seleção de serviços</button>
+          <button type="submit" class="btn btn-primary">Salvar serviços que eu realizo</button>
         </div>
       </form>
     <?php endif; ?>
@@ -51,7 +51,10 @@
   <!-- Coluna direita: Assistente em 2 etapas preenchendo o lado direito da tela -->
   <section class="panel sticky" data-wizard>
     <div class="panel-head">
-      <h2><?= $edit ? 'Editar serviço' : 'Adicionar novo serviço' ?></h2>
+      <div>
+        <h2 class="pro-sec-title"><?= $edit ? 'Editar serviço' : 'Adicionar serviços' ?></h2>
+        <p class="pro-sec-sub"><?= $edit ? 'Atualize nome, valor ou duração.' : 'Cadastre um novo serviço na sua lista.' ?></p>
+      </div>
       <?php if ($edit): ?>
         <a href="<?= s_url('profissional/servicos') ?>" class="btn btn-sm btn-link">Cancelar</a>
       <?php else: ?>
