@@ -10,5 +10,5 @@ for /f "tokens=2 delims=:" %%a in ('ipconfig ^| findstr /i "IPv4"') do (
 )
 echo   Acesso local no PC:                http://localhost:8080
 echo ========================================================
-"C:\xampp\php\php.exe" -S 0.0.0.0:8080 -t "%~dp0public" "%~dp0public\index.php"
+"C:\xampp\php\php.exe" -S 0.0.0.0:8080 -t "%~dp0" "%~dp0index.php"
 pause

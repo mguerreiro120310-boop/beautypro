@@ -1,61 +1,51 @@
-# BeautyPro — Sistema Multi-Salão (SaaS)
+# BeautyPro — Sistema Multi-Salão (PHP & MySQL)
 
-Plataforma completa em **HTML, CSS, JavaScript, PHP e MySQL** desenvolvida para atender múltiplos salões de beleza de forma independente (multi-tenant por `salon_id` e URL amigável `/slug-do-salao`).
+Plataforma completa em **HTML, CSS, JavaScript, PHP e MySQL** organizada integralmente na **pasta raiz** com nomes em português para facilitar manutenção e diagnóstico, mantendo **apenas `assets/` e `uploads/` como subpastas**.
 
-## Como executar
+## Estrutura de Arquivos na Raiz
 
-1. Certifique-se de que o **MySQL do XAMPP** esteja ativo (configurado em `config/config.php` na porta `3308`).
-2. Para criar/resetar o banco `beautypro` com os salões demonstrativos:
-   ```powershell
-   C:\xampp\php\php.exe database/install.php
-   ```
-3. Inicie o servidor clicando duas vezes em `iniciar.bat` ou executando:
-   ```powershell
-   C:\xampp\php\php.exe -S localhost:8000 -t public public/index.php
-   ```
-4. Acesse **http://localhost:8000**.
+### Pastas permitidas
+- `assets/` — folhas de estilo (`css/site.css`, `css/admin.css`), scripts (`js/site.js`, `js/admin.js`) e ícone (`icon.svg`)
+- `uploads/` — fotos enviadas por salões, profissionais e clientes
 
-*(Se preferir rodar via Apache do XAMPP, aponte um VirtualHost ou copie a pasta para `C:\xampp\htdocs\beautypro` apontando para `public/`).*
+### Núcleo, Banco e Configuração
+- `index.php` — roteador principal do sistema
+- `php_configuracao.php` — credenciais do banco MySQL e variáveis de ambiente
+- `php_funcoes_gerais.php` — conexão PDO, sessão verificada única, temas visuais e mapa de telas (`MAPA_TELAS`)
+- `php_regras_agendamento.php` — cálculo de horários livres, pausas e criação segura de agendamentos
+- `php_pesquisa_inteligente.php` — busca inteligente por serviços, sinônimos e faixa de preço
+- `php_instalador_banco_dados.php` — criador do banco e carga inicial demonstrativa (uso via terminal)
+- `banco_dados_estrutura.sql` — estrutura SQL completa das tabelas
 
-## Acessos de demonstração
+### Controladores (Regras de Negócio)
+- `php_controlador_admin_geral.php` — espaço interno **`/admin`** com controle total sobre o site inteiro
+- `php_controlador_plataforma.php` — vitrine inicial (`/`) e criação de salões (`/plataforma`)
+- `php_controlador_site_e_area_cliente.php` — site público do salão e área do cliente
+- `php_controlador_area_profissional.php` — portal exclusivo do profissional
+- `php_controlador_admin_salao.php` — painel administrativo individual de cada salão (`/{salao}/admin`)
+
+### Layouts e Telas por Função (Português)
+- **Layouts:** `php_layout_site_publico.php`, `php_layout_area_profissional.php`, `php_layout_admin_salao.php`, `php_layout_admin_geral.php`, `php_layout_simples.php`, `php_pagina_erro.php`
+- **Site Público & Área do Cliente:** `php_pagina_inicial_plataforma.php`, `php_pagina_inicial_site.php`, `php_servicos_precos_site.php`, `php_perfil_publico_profissional_site.php`, `php_agendamento_site.php`, `php_entrada_global_area_cliente.php`, `php_login_area_cliente.php`, `php_cadastro_area_cliente.php`, `php_minha_conta_area_cliente.php`
+- **Área do Profissional:** `php_entrada_global_area_profissional.php`, `php_login_area_profissional.php`, `php_cadastro_area_profissional.php`, `php_agenda_area_profissional.php`, `php_servicos_area_profissional.php`, `php_horarios_area_profissional.php`, `php_perfil_local_area_profissional.php`, `php_configuracoes_area_profissional.php`
+- **Admin do Salão (`/{salao}/admin`):** `php_login_admin_salao.php`, `php_resumo_admin_salao.php`, `php_agendamentos_admin_salao.php`, `php_clientes_admin_salao.php`, `php_servicos_admin_salao.php`, `php_profissionais_admin_salao.php`, `php_faturamento_admin_salao.php`, `php_configuracoes_admin_salao.php`
+- **Admin Geral (`/admin` — Controle Total):** `php_login_admin_geral.php`, `php_resumo_admin_geral.php`, `php_profissionais_admin_geral.php`, `php_servicos_admin_geral.php`, `php_clientes_admin_geral.php`, `php_agendamentos_admin_geral.php`, `php_saloes_admin_geral.php`
+
+---
+
+## Acessos de Demonstração
 
 | Perfil | Endereço | Login | Senha |
 |---|---|---|---|
-| **Vitrine da Plataforma** | `http://localhost:8000/` | — | — |
-| **Controle Total (`/admin`)** | `http://localhost:8000/admin` | `super@beautypro.com` | `123456` |
-| **Portal Geral do Profissional** | `http://localhost:8000/profissional` | `camila@beautypro.com` | `123456` |
-| **Super-Admin (dono do sistema)** | `http://localhost:8000/plataforma` | `super@beautypro.com` | `123456` |
+| **Controle Total do Site (`/admin`)** | `http://localhost:8000/admin` | `super@beautypro.com` | `123456` |
+| **Vitrine Principal** | `http://localhost:8000/` | — | — |
 | **Site Salão 1 (BeautyPro)** | `http://localhost:8000/beautypro-studio` | — | — |
+| **Área da Cliente (Salão 1)** | `http://localhost:8000/beautypro-studio/entrar` | `cliente@beautypro.com` | `123456` |
 | **Área do Profissional (Salão 1)** | `http://localhost:8000/beautypro-studio/profissional` | `camila@beautypro.com` | `123456` |
-| **Painel Admin Salão 1** | `http://localhost:8000/beautypro-studio/admin` | `admin@beautypro.com` | `123456` |
-| **Área da Cliente Salão 1** | `http://localhost:8000/beautypro-studio/entrar` | `cliente@beautypro.com` | `123456` |
-| **Site Salão 2 (Maison Lumière)** | `http://localhost:8000/maison-lumiere` | — | — |
-| **Área do Profissional (Salão 2)** | `http://localhost:8000/maison-lumiere/profissional` | `helena@lumiere.com` | `123456` |
-| **Painel Admin Salão 2** | `http://localhost:8000/maison-lumiere/admin` | `admin@lumiere.com` | `123456` |
+| **Admin do Salão 1** | `http://localhost:8000/beautypro-studio/admin` | `admin@beautypro.com` | `123456` |
 
-## Funcionalidades implementadas
+## Como executar localmente
 
-1. **Página inicial personalizável por salão**: nome, cores, logo, foto de capa, fotos do estabelecimento, apresentação da equipe, botão de WhatsApp e CTA de agendamento.
-2. **Agendamento online em 4 etapas**: escolha de serviço → profissional (ou "Sem preferência") → data e horários livres calculados automaticamente sem conflito → confirmação.
-3. **Serviços e preços**: catálogo agrupado por categoria (*Corte feminino, Escova, Manicure e pedicure, Coloração, Hidratação, Maquiagem* e qualquer outro cadastrado pelo salão).
-4. **Painel administrativo do salão**:
-   - Dashboard com indicadores e gráficos de 7 dias;
-   - Agendamentos em **Lista** e em **Agenda visual por coluna de profissional**, além de criação manual;
-   - Cadastro e histórico de clientes (visitas e total gasto);
-   - Cadastro de serviços, preços e durações;
-   - Gestão de profissionais, fotos, comissões, dias/horários de jornada e serviços que cada um realiza;
-   - Relatório de faturamento por período, profissional (com cálculo de comissão), serviço, forma de pagamento e **exportação CSV**;
-   - Configurações de identidade visual (seletor de cores com pré-visualização instantânea, galeria de fotos e horários).
-5. **Área do cliente**: criação de conta, login, próximos horários, histórico, **cancelamento** e **remarcação online**.
-6. **Super-Admin Multi-Salão (`/plataforma`)**: criação de novos salões em segundos já com catálogo inicial, ativação/suspensão e acesso rápido ao painel de qualquer unidade.
-
-
-## Deploy no Render (via GitHub + Docker)
-
-O projeto já inclui `Dockerfile`, `docker-entrypoint.sh` e `render.yaml`:
-
-1. Crie um banco **MySQL** gratuito (ex.: **Aiven**, **Filess.io**, **TiDB Cloud** ou **FreeSQLDatabase**) e anote `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASS` (ou `MYSQL_URL`).
-2. Envie este repositório para o **GitHub**.
-3. No painel do **Render**, clique em **New → Web Service** (ou **Blueprint** usando `render.yaml`) e conecte o repositório do GitHub.
-4. Preencha as variáveis de ambiente (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` e `AUTO_INSTALL_DB=1`).
-5. Ao subir, o container cria as tabelas e os dados iniciais automaticamente na primeira inicialização.
+1. Ative o MySQL do XAMPP (`porta 3308` em `php_configuracao.php`).
+2. Para instalar/resetar o banco: `C:\xampp\php\php.exe php_instalador_banco_dados.php`
+3. Inicie clicando duas vezes em `iniciar.bat` (PC: `http://localhost:8000`) ou `iniciar-mobile.bat` (Wi-Fi/Celular: porta `8080`).

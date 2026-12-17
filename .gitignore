@@ -1,6 +1,6 @@
 .env
-/public/uploads/*
-!/public/uploads/.gitkeep
+/uploads/*
+!/uploads/.gitkeep
 Thumbs.db
 .DS_Store
 .vscode/
