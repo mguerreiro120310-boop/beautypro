@@ -1,9 +1,14 @@
 Options -Indexes
-RewriteEngine On
+DirectoryIndex index.php
 
-# Bloqueia acesso HTTP direto aos módulos internos, SQL, scripts e metadados
-RewriteRule ^(php_.*\.php|.*\.sql|.*\.md|.*\.ya?ml|.*\.sh|.*\.bat|Dockerfile|\.git) - [F,L,NC]
+<IfModule mod_rewrite.c>
+    RewriteEngine On
 
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^ index.php [QSA,L]
+    # Bloqueia acesso HTTP direto aos módulos internos, SQL, scripts e metadados
+    RewriteRule ^(php_.*\.php|.*\.(sql|md|ya?ml|sh|bat)|Dockerfile)$ - [F,L,NC]
+    RewriteRule (^|/)\. - [F,L]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>

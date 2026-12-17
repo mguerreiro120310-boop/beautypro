@@ -31,7 +31,7 @@ if (!headers_sent()) {
 
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $base = base_path();
-if ($base !== '' && str_starts_with($path, $base)) $path = substr($path, strlen($base));
+if ($base !== '' && stripos($path, $base) === 0) $path = substr($path, strlen($base));
 $path = trim(rawurldecode($path), '/');
 if ($path === 'index.php') $path = '';
 $seg = $path === '' ? [] : explode('/', $path);
@@ -116,7 +116,7 @@ try {
     if (str_contains($err, "doesn't exist") || str_contains($err, 'Base table or view not found')) {
         $msg = 'Tabelas ainda não instaladas no banco. Defina AUTO_INSTALL_DB=1 no Render ou rode "php php_instalador_banco_dados.php".';
     } elseif (str_contains($err, 'Unknown database') || str_contains($err, 'refused') || str_contains($err, 'getaddrinfo')) {
-        $msg = 'Não foi possível conectar ao MySQL. Verifique DB_HOST, DB_PORT e DB_NAME nas variáveis de ambiente.';
+        $msg = 'Não foi possível conectar ao MySQL. No XAMPP Control Panel, certifique-se de que o módulo MySQL esteja iniciado (Start).';
     } elseif (str_contains($err, 'Access denied')) {
         $msg = 'Acesso negado ao MySQL. Verifique DB_USER e DB_PASS nas variáveis de ambiente.';
     } else {

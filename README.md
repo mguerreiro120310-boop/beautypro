@@ -35,17 +35,19 @@ Plataforma completa em **HTML, CSS, JavaScript, PHP e MySQL** organizada integra
 
 ## Acessos de Demonstração
 
-| Perfil | Endereço | Login | Senha |
+| Perfil | Endereço (XAMPP) | Login | Senha |
 |---|---|---|---|
-| **Controle Total do Site (`/admin`)** | `http://localhost:8000/admin` | `super@beautypro.com` | `123456` |
-| **Vitrine Principal** | `http://localhost:8000/` | — | — |
-| **Site Salão 1 (BeautyPro)** | `http://localhost:8000/beautypro-studio` | — | — |
-| **Área da Cliente (Salão 1)** | `http://localhost:8000/beautypro-studio/entrar` | `cliente@beautypro.com` | `123456` |
-| **Área do Profissional (Salão 1)** | `http://localhost:8000/beautypro-studio/profissional` | `camila@beautypro.com` | `123456` |
-| **Admin do Salão 1** | `http://localhost:8000/beautypro-studio/admin` | `admin@beautypro.com` | `123456` |
+| **Controle Total do Site (`/admin`)** | `http://localhost/beautypro/admin` | `super@beautypro.com` | `123456` |
+| **Vitrine Principal** | `http://localhost/beautypro/` | — | — |
+| **Site Salão 1 (BeautyPro)** | `http://localhost/beautypro/beautypro-studio` | — | — |
+| **Área da Cliente (Salão 1)** | `http://localhost/beautypro/beautypro-studio/entrar` | `cliente@beautypro.com` | `123456` |
+| **Área do Profissional (Salão 1)** | `http://localhost/beautypro/beautypro-studio/profissional` | `camila@beautypro.com` | `123456` |
+| **Admin do Salão 1** | `http://localhost/beautypro/beautypro-studio/admin` | `admin@beautypro.com` | `123456` |
 
-## Como executar localmente
+## Como executar pelo XAMPP
 
-1. Ative o MySQL do XAMPP (`porta 3308` em `php_configuracao.php`).
-2. Para instalar/resetar o banco: `C:\xampp\php\php.exe php_instalador_banco_dados.php`
-3. Inicie clicando duas vezes em `iniciar.bat` (PC: `http://localhost:8000`) ou `iniciar-mobile.bat` (Wi-Fi/Celular: porta `8080`).
+1. O projeto fica hospedado em `C:\xampp\htdocs\beautypro`.
+2. Abra o **XAMPP Control Panel** e clique em **Start** nos módulos **Apache** (porta `80`) e **MySQL** (porta `3308`).
+3. Acesse no navegador do computador: `http://localhost/beautypro` (e `http://localhost/beautypro/admin` para o Controle Total).
+4. Para abrir no celular conectado ao mesmo Wi-Fi, acesse `http://SEU-IP-LOCAL/beautypro`.
+5. Caso precise reinstalar/resetar o banco inicial: `C:\xampp\php\php.exe C:\xampp\htdocs\beautypro\php_instalador_banco_dados.php`
