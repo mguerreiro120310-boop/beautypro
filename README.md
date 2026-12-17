@@ -8,8 +8,14 @@ Plataforma completa em **HTML, CSS, JavaScript, PHP e MySQL** organizada integra
 - `assets/` — folhas de estilo (`css/site.css`, `css/admin.css`), scripts (`js/site.js`, `js/admin.js`) e ícone (`icon.svg`)
 - `uploads/` — fotos enviadas por salões, profissionais e clientes
 
-### Núcleo, Banco e Configuração
-- `index.php` — roteador principal do sistema
+### Os 5 PHPs Base do Sistema
+- `index.php` — página inicial e roteador principal do site
+- `conexao.php` — conexão central PDO com o banco de dados MySQL (`db()`, `q()`, `one()`, `all()`)
+- `login.php` — tela e processamento unificado de login (Cliente, Profissional, Admin do Salão e Admin Geral)
+- `dashboard.php` — painel autenticado central com indicadores, atalhos e agendamentos do usuário conectado
+- `logout.php` — encerramento seguro da sessão do usuário
+
+### Módulos Complementares de Configuração e Banco
 - `php_configuracao.php` — credenciais do banco MySQL e variáveis de ambiente
 - `php_funcoes_gerais.php` — conexão PDO, sessão verificada única, temas visuais e mapa de telas (`MAPA_TELAS`)
 - `php_regras_agendamento.php` — cálculo de horários livres, pausas e criação segura de agendamentos

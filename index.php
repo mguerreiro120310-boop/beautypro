@@ -8,7 +8,7 @@ if (PHP_SAPI === 'cli-server') {
     $reqPath = rawurldecode((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH));
     $baseName = basename($reqPath);
     if (
-        preg_match('/^(php_.*\.php|.*\.sql|.*\.md|.*\.ya?ml|.*\.sh|.*\.bat|Dockerfile|\..*)$/i', $baseName)
+        preg_match('/^(conexao\.php|php_.*\.php|.*\.sql|.*\.md|.*\.ya?ml|.*\.sh|.*\.bat|Dockerfile|\..*)$/i', $baseName)
         || str_starts_with(ltrim($reqPath, '/'), '.git')
     ) {
         http_response_code(403);
@@ -46,10 +46,17 @@ try {
     if ($seg[0] === 'api-busca') {
         json_out(smart_search((string)input('q'), null, 12));
     }
-    if ($seg[0] === 'encerrar-sessao') {
-        auth_logout();
-        flash('info', 'Sessão encerrada com segurança.');
-        redirect(safe_redirect_target($_GET['voltar'] ?? '', url()));
+    if ($seg[0] === 'login') {
+        require ROOT . '/login.php';
+        exit;
+    }
+    if ($seg[0] === 'dashboard') {
+        require ROOT . '/dashboard.php';
+        exit;
+    }
+    if ($seg[0] === 'logout' || $seg[0] === 'encerrar-sessao') {
+        require ROOT . '/logout.php';
+        exit;
     }
     if ($seg[0] === 'admin') {
         require ROOT . '/php_controlador_admin_geral.php';

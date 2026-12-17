@@ -108,7 +108,7 @@ function platform_create_salon(): void
     $color = valid_color((string)input('primary_color'), '#b76e79');
     $dark  = valid_color((string)input('secondary_color'), '#2b2024');
 
-    if (mb_strlen($name) < 2 || $slug === '' || in_array($slug, ['admin', 'plataforma', 'profissional', 'cliente', 'assets', 'uploads', 'api-busca', 'encerrar-sessao'], true)) {
+    if (mb_strlen($name) < 2 || $slug === '' || in_array($slug, ['admin', 'plataforma', 'profissional', 'cliente', 'login', 'dashboard', 'logout', 'conexao', 'assets', 'uploads', 'api-busca', 'encerrar-sessao'], true)) {
         flash('error', 'Nome ou endereço (slug) inválido.');
         redirect(url('plataforma'));
     }

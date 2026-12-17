@@ -36,7 +36,12 @@
       <a href="#saloes">Salões</a>
       <a href="<?= url('cliente') ?>"><?= ($ident && $ident['role'] === 'client') ? 'Minha Conta (' . e(explode(' ', $ident['name'])[0]) . ')' : 'Área do Cliente' ?></a>
       <a href="<?= url('profissional') ?>"><?= ($ident && $ident['role'] === 'pro') ? 'Meu Painel (' . e(explode(' ', $ident['name'])[0]) . ')' : 'Área do Profissional' ?></a>
-      <a href="<?= url('plataforma') ?>" class="btn btn-outline btn-sm">Painel Multi-Salão</a>
+      <?php if ($ident): ?>
+        <a href="<?= url('dashboard.php') ?>" class="btn btn-primary btn-sm">Dashboard</a>
+        <a href="<?= url('logout.php') ?>" class="btn btn-outline btn-sm">Sair</a>
+      <?php else: ?>
+        <a href="<?= url('login.php') ?>" class="btn btn-primary btn-sm">Entrar</a>
+      <?php endif; ?>
     </nav>
   </div>
 </header>
