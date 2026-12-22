@@ -50,6 +50,10 @@ try {
         require ROOT . '/login.php';
         exit;
     }
+    if ($seg[0] === 'cadastro') {
+        require ROOT . '/cadastro.php';
+        exit;
+    }
     if ($seg[0] === 'dashboard') {
         require ROOT . '/dashboard.php';
         exit;
@@ -98,7 +102,7 @@ try {
         exit;
     }
 
-    if (!$salon['active']) {
+    if (!$salon['active'] && !current_super()) {
         http_response_code(503);
         view('errors/404', ['msg' => 'Este salão está temporariamente indisponível.'], 'plain');
         exit;

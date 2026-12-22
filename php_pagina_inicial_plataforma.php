@@ -40,11 +40,18 @@
         <a href="<?= url('dashboard.php') ?>" class="btn btn-primary btn-sm">Dashboard</a>
         <a href="<?= url('logout.php') ?>" class="btn btn-outline btn-sm">Sair</a>
       <?php else: ?>
-        <a href="<?= url('login.php') ?>" class="btn btn-primary btn-sm">Entrar</a>
+        <a href="<?= url('cadastro.php') ?>" class="btn btn-primary btn-sm">+ Cadastrar</a>
+        <a href="<?= url('login.php') ?>" class="btn btn-outline btn-sm">Entrar</a>
       <?php endif; ?>
     </nav>
   </div>
 </header>
+
+<?php if ($f = flashes()): ?>
+<div class="toasts">
+  <?php foreach ($f as $m): ?><div class="toast toast-<?= e($m['type']) ?>"><?= e($m['msg']) ?></div><?php endforeach; ?>
+</div>
+<?php endif; ?>
 
 <section class="plat-hero">
   <div class="container">
@@ -67,6 +74,19 @@
       </div>
       <div class="ss-results" hidden></div>
     </div>
+
+    <?php if (!$ident): ?>
+    <div style="margin-top:26px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap">
+      <span style="font-size:14px;opacity:.92">Novo por aqui? Cadastre-se agora:</span>
+      <a href="<?= url('cadastro.php?tipo=cliente') ?>" class="btn btn-primary btn-sm">+ Cadastrar Cliente</a>
+      <a href="<?= url('cadastro.php?tipo=profissional') ?>" class="btn btn-ghost-light btn-sm">+ Cadastrar Profissional</a>
+      <a href="<?= url('cadastro.php?tipo=salao') ?>" class="btn btn-ghost-light btn-sm">+ Cadastrar Salão</a>
+    </div>
+    <?php else: ?>
+    <div style="margin-top:22px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap">
+      <span style="font-size:14px;opacity:.95">Conectado(a) como <strong><?= e($ident['name']) ?></strong> (<?= e($ident['role_label']) ?>) — escolha qualquer salão abaixo:</span>
+    </div>
+    <?php endif; ?>
   </div>
 </section>
 
@@ -89,11 +109,17 @@
             <?php if ($s['address']): ?><p class="salon-meta"><?= e($s['address']) ?></p><?php endif; ?>
             <p class="salon-meta"><?= (int)$s['services_count'] ?> serviços · <?= (int)$s['pros_count'] ?> profissionais</p>
             <div class="salon-actions">
-              <a class="btn btn-primary btn-sm" style="background:<?= e($s['primary_color']) ?>" href="<?= url($s['slug']) ?>">Ver salão</a>
+              <a class="btn btn-primary btn-sm" style="background:<?= e($s['primary_color']) ?>" href="<?= url($s['slug']) ?>">Escolher este salão</a>
               <div style="display:flex;gap:10px;align-items:center">
-                <a class="small" style="color:<?= e($s['primary_color']) ?>;font-weight:600" href="<?= url($s['slug'] . '/entrar') ?>">Cliente</a>
-                <span class="muted">·</span>
-                <a class="small muted" href="<?= url($s['slug'] . '/profissional') ?>">Profissional</a>
+                <?php if ($ident && $ident['role'] === 'client'): ?>
+                  <a class="small" style="color:<?= e($s['primary_color']) ?>;font-weight:600" href="<?= url($s['slug'] . '/agendar') ?>">Agendar já</a>
+                  <span class="muted">·</span>
+                  <a class="small muted" href="<?= url($s['slug'] . '/minha-conta') ?>">Minha Conta</a>
+                <?php else: ?>
+                  <a class="small" style="color:<?= e($s['primary_color']) ?>;font-weight:600" href="<?= url('cadastro.php?tipo=cliente&salao=' . urlencode($s['slug'])) ?>">Cadastrar</a>
+                  <span class="muted">·</span>
+                  <a class="small muted" href="<?= url($s['slug'] . '/entrar') ?>">Entrar</a>
+                <?php endif; ?>
               </div>
             </div>
           </div>
@@ -121,14 +147,25 @@
     <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M4 6h16v2H4zm2 4h12v10H6z"/></svg>
     <span>Salões</span>
   </a>
-  <a href="<?= url('cliente') ?>">
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg>
-    <span>Cliente</span>
-  </a>
-  <a href="<?= url('profissional') ?>">
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 6h-4V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-10-2h4v2h-4V4z"/></svg>
-    <span>Pro</span>
-  </a>
+  <?php if ($ident): ?>
+    <a href="<?= e($ident['panel_url']) ?>">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg>
+      <span>Conta</span>
+    </a>
+    <a href="<?= url('dashboard.php') ?>">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+      <span>Painel</span>
+    </a>
+  <?php else: ?>
+    <a href="<?= url('cadastro.php') ?>" class="tab-cta">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M15 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg>
+      <span>Cadastrar</span>
+    </a>
+    <a href="<?= url('login.php') ?>">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg>
+      <span>Entrar</span>
+    </a>
+  <?php endif; ?>
 </nav>
 </body>
 </html>

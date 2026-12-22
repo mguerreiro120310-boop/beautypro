@@ -5,7 +5,7 @@ DirectoryIndex index.php
     RewriteEngine On
 
     # Bloqueia acesso HTTP direto ao conexao.php, módulos internos php_*.php, SQL, scripts e metadados
-    RewriteRule ^(conexao\.php|php_.*\.php|.*\.(sql|md|ya?ml|sh|bat)|Dockerfile)$ - [F,L,NC]
+    RewriteRule ^(conexao\.php|php_.*\.php|.*\.(sql|md|txt|ya?ml|sh|bat)|Dockerfile)$ - [F,L,NC]
     RewriteRule (^|/)\. - [F,L]
 
     RewriteCond %{REQUEST_FILENAME} !-f

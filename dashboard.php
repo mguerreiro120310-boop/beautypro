@@ -129,38 +129,42 @@ if ($role === 'super') {
     );
     $tituloTabela = 'Meus atendimentos recentes e futuros';
 } else {
-    // Cliente
+    // Cliente (acesso unificado a todos os salões)
     $slug = $salon['slug'] ?? 'beautypro-studio';
+    $baseCl = authenticated_client_base();
+    $clIds  = $baseCl ? client_account_ids($baseCl) : [$uid];
+    $inPh   = implode(',', array_fill(0, count($clIds), '?'));
     $totais = one(
         "SELECT
-            (SELECT COUNT(*) FROM appointments WHERE client_id=? AND start_at>=NOW() AND status IN ('agendado','confirmado')) AS ativos,
-            (SELECT COUNT(*) FROM appointments WHERE client_id=? AND status='concluido') AS concluidos,
-            (SELECT COUNT(*) FROM appointments WHERE client_id=?) AS total",
-        [$uid, $uid, $uid]
+            (SELECT COUNT(*) FROM appointments WHERE client_id IN ($inPh) AND start_at>=NOW() AND status IN ('agendado','confirmado')) AS ativos,
+            (SELECT COUNT(*) FROM appointments WHERE client_id IN ($inPh) AND status='concluido') AS concluidos,
+            (SELECT COUNT(*) FROM appointments WHERE client_id IN ($inPh)) AS total",
+        array_merge($clIds, $clIds, $clIds)
     );
     $cards = [
         ['label' => 'Próximos agendamentos', 'val' => (int)$totais['ativos'],     'link' => url("$slug/minha-conta"), 'link_txt' => 'remarcar ou cancelar →'],
         ['label' => 'Serviços realizados',   'val' => (int)$totais['concluidos'], 'link' => url("$slug/minha-conta"), 'link_txt' => 'ver histórico →'],
-        ['label' => 'Total de solicitações', 'val' => (int)$totais['total'],      'link' => url("$slug/agendar"),     'link_txt' => 'novo agendamento →'],
+        ['label' => 'Total de solicitações', 'val' => (int)$totais['total'],      'link' => url() . '#saloes',        'link_txt' => 'escolher salão e agendar →'],
     ];
     $atalhos = [
+        ['titulo' => 'Escolher Salão',         'desc' => 'Sua conta funciona em todos os salões parceiros.', 'url' => url() . '#saloes'],
         ['titulo' => 'Agendar Novo Horário',   'desc' => 'Escolher serviço, profissional, data e horário.', 'url' => url("$slug/agendar")],
         ['titulo' => 'Serviços Solicitados',   'desc' => 'Consultar, remarcar ou cancelar agendamentos.', 'url' => url("$slug/minha-conta")],
         ['titulo' => 'Editar Meu Perfil',      'desc' => 'Atualizar dados pessoais, foto e senha.', 'url' => url("$slug/minha-conta?aba=perfil")],
-        ['titulo' => 'Aparência do Site',      'desc' => 'Escolher o tema visual (azul, verde, rosa…).', 'url' => url("$slug/minha-conta?aba=aparencia")],
-        ['titulo' => 'Vitrine do Salão',       'desc' => 'Conferir equipe e catálogo de serviços.', 'url' => url($slug)],
+        ['titulo' => 'Aparência do Site',      'desc' => 'Escolher o tema visual (azul, verde, rosa…).', 'url' => url("$slug/minha-conta?aba=configuracoes")],
     ];
     $agendamentos = all(
-        "SELECT a.*, c.name AS client_name, p.name AS pro_name, sv.name AS service_name
+        "SELECT a.*, s.name AS salon_name, c.name AS client_name, p.name AS pro_name, sv.name AS service_name
          FROM appointments a
+         JOIN salons s ON s.id = a.salon_id
          JOIN clients c ON c.id = a.client_id
          JOIN professionals p ON p.id = a.professional_id
          JOIN services sv ON sv.id = a.service_id
-         WHERE a.client_id=?
+         WHERE a.client_id IN ($inPh)
          ORDER BY a.start_at DESC LIMIT 10",
-        [$uid]
+        $clIds
     );
-    $tituloTabela = 'Meus serviços solicitados';
+    $tituloTabela = 'Meus serviços solicitados em todos os salões';
 }
 ?>
 <!DOCTYPE html>
@@ -240,7 +244,7 @@ if ($role === 'super') {
           <thead>
             <tr>
               <th>Data e Horário</th>
-              <?php if ($role === 'super'): ?><th>Salão</th><?php endif; ?>
+              <?php if ($role === 'super' || $role === 'client'): ?><th>Salão</th><?php endif; ?>
               <?php if ($role !== 'client'): ?><th>Cliente</th><?php endif; ?>
               <th>Serviço</th>
               <?php if ($role !== 'pro'): ?><th>Profissional</th><?php endif; ?>
@@ -252,7 +256,7 @@ if ($role === 'super') {
             <?php foreach ($agendamentos as $ag): ?>
               <tr>
                 <td><strong><?= dt_br($ag['start_at']) ?></strong></td>
-                <?php if ($role === 'super'): ?><td><?= e($ag['salon_name'] ?? '') ?></td><?php endif; ?>
+                <?php if ($role === 'super' || $role === 'client'): ?><td><?= e($ag['salon_name'] ?? '') ?></td><?php endif; ?>
                 <?php if ($role !== 'client'): ?><td><?= e($ag['client_name']) ?></td><?php endif; ?>
                 <td><?= e($ag['service_name']) ?></td>
                 <?php if ($role !== 'pro'): ?><td><?= e($ag['pro_name']) ?></td><?php endif; ?>

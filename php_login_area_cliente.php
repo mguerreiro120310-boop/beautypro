@@ -25,7 +25,12 @@
       </label>
       <button type="submit" class="btn btn-primary btn-block">Entrar como Cliente</button>
     </form>
-    <p class="auth-alt">Ainda não possui conta? <a href="<?= s_url('cadastro') ?>">Criar conta de cliente</a></p>
-    <p class="auth-alt" style="margin-top:8px;font-size:13.5px">Faz parte da equipe? <a href="<?= s_url('profissional/entrar') ?>">Login do Profissional →</a></p>
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px">
+      <a href="<?= url('cadastro.php?salao=' . urlencode($s['slug'])) ?>" class="btn btn-outline btn-block">+ Cadastrar (Cliente, Profissional ou Salão)</a>
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13.5px">
+        <a href="<?= url() ?>#saloes">← Escolher outro salão</a>
+        <a href="<?= s_url('profissional/entrar') ?>">Login do Profissional →</a>
+      </div>
+    </div>
   </div>
 </section>

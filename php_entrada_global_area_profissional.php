@@ -57,6 +57,7 @@
           <input type="password" id="gl-pass" name="password" minlength="<?= LOGIN_PASS_MIN ?>" maxlength="<?= LOGIN_PASS_MAX ?>" data-counter required>
         </label>
         <button type="submit" class="btn btn-primary btn-block">Entrar como Profissional</button>
+        <a href="<?= url('cadastro.php?tipo=profissional') ?>" class="btn btn-outline btn-block">+ Cadastrar (Profissional, Salão ou Cliente)</a>
       </form>
 
       <form method="post" class="form" id="box-new" hidden data-wizard>

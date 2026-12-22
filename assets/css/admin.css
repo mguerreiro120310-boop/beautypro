@@ -228,15 +228,26 @@ legend { padding: 0 6px; font-weight: 600; font-size: 13px; color: var(--dark); 
 .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
 .modal-head h2 { font-size: 19px; }
 
-/* Login */
-.login-screen { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }
-.login-art { background-size: cover; background-position: center; color: #fff; display: flex; align-items: flex-end; padding: 60px; }
-.login-art h1 { color: #fff; font-family: 'Playfair Display', serif; font-size: 46px; margin: 10px 0; }
-.login-art p { opacity: .85; max-width: 380px; }
-.login-tag { text-transform: uppercase; letter-spacing: 3px; font-size: 11.5px; opacity: .8; }
-.login-form-wrap { display: grid; place-items: center; padding: 40px 24px; background: #fff; }
+/* Login (card centralizado e agradável em vez de ocupar a tela inteira) */
+.login-screen {
+  max-width: 900px;
+  min-height: 540px;
+  margin: 42px auto;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: 0 16px 42px rgba(30, 20, 25, .09);
+  background: #fff;
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+}
+.login-art { background-size: cover; background-position: center; color: #fff; display: flex; align-items: flex-end; padding: 42px 36px; }
+.login-art h1 { color: #fff; font-family: 'Playfair Display', serif; font-size: 36px; margin: 8px 0; }
+.login-art p { opacity: .88; max-width: 340px; font-size: 13.5px; }
+.login-tag { text-transform: uppercase; letter-spacing: 3px; font-size: 11px; opacity: .82; }
+.login-form-wrap { display: grid; place-items: center; padding: 36px 30px; background: #fff; }
 .login-form { width: min(380px, 100%); }
-.login-form h2 { font-size: 26px; font-family: 'Playfair Display', serif; }
+.login-form h2 { font-size: 25px; font-family: 'Playfair Display', serif; }
 
 /* Responsivo */
 @media (max-width: 1200px) {
@@ -255,9 +266,9 @@ legend { padding: 0 6px; font-weight: 600; font-size: 13px; color: var(--dark); 
   .topbar .date { display: none; }
   .content { padding: 4px 16px 30px; }
   .flash-wrap { padding: 0 16px; }
-  .login-screen { grid-template-columns: 1fr; }
-  .login-art { min-height: 220px; padding: 30px; }
-  .login-art h1 { font-size: 32px; }
+  .login-screen { grid-template-columns: 1fr; margin: 18px 14px; min-height: auto; }
+  .login-art { min-height: 180px; padding: 26px; }
+  .login-art h1 { font-size: 28px; }
 }
 @media (max-width: 600px) {
   .stats { grid-template-columns: 1fr 1fr; gap: 12px; }

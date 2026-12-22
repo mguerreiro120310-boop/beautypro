@@ -33,6 +33,10 @@ $hero = img_src($s['hero_image'], 'https://images.unsplash.com/photo-1560066984-
     <div class="hero-actions">
       <a href="<?= s_url('agendar') ?>" class="btn btn-primary btn-lg">Agendar Horário</a>
       <a href="<?= s_url('servicos') ?>" class="btn btn-ghost-light btn-lg">Ver Serviços e Preços</a>
+      <?php if (!current_client() && !current_pro()): ?>
+        <a href="<?= url('cadastro.php?salao=' . urlencode($s['slug'])) ?>" class="btn btn-ghost-light btn-lg">+ Cadastrar</a>
+      <?php endif; ?>
+      <a href="<?= url() ?>#saloes" class="btn btn-ghost-light btn-lg">← Escolher Outro Salão</a>
     </div>
   </div>
 </section>

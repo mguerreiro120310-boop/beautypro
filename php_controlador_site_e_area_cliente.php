@@ -208,12 +208,14 @@ function site_login(): void
         $pass  = (string)input('password');
         $error = login_rate_blocked('client_' . $s['id']) ?? validate_login_input($email, $pass);
         if (!$error) {
-            $c = one('SELECT * FROM clients WHERE salon_id=? AND email=?', [$s['id'], $email]);
+            $c = one('SELECT * FROM clients WHERE salon_id=? AND LOWER(email)=? AND password_hash IS NOT NULL', [$s['id'], $email])
+              ?: one('SELECT * FROM clients WHERE LOWER(email)=? AND password_hash IS NOT NULL ORDER BY id ASC LIMIT 1', [$email]);
             if ($c && $c['password_hash'] && password_verify($pass, $c['password_hash'])) {
                 login_rate_clear('client_' . $s['id']);
-                auth_login('client', (int)$c['id'], (int)$s['id'], (string)$c['password_hash'], $c['theme_preference'] ?? null);
-                flash('success', 'Olá, ' . explode(' ', $c['name'])[0] . '!');
-                complete_pending_booking($s, $c);
+                auth_login('client', (int)$c['id'], (int)$c['salon_id'], (string)$c['password_hash'], $c['theme_preference'] ?? null);
+                $localClient = current_client() ?: $c;
+                flash('success', 'Olá, ' . explode(' ', $c['name'])[0] . '! Sua conta vale em todos os salões.');
+                complete_pending_booking($s, $localClient);
             }
             login_rate_fail('client_' . $s['id']);
             $error = 'E-mail ou senha de cliente inválidos.';
@@ -242,9 +244,10 @@ function site_register(): void
 
         if (!$errors) {
             $hash = password_hash($pass, PASSWORD_DEFAULT);
-            $existing = one('SELECT * FROM clients WHERE salon_id=? AND email=?', [$s['id'], $email]);
-            if ($existing && $existing['password_hash']) {
-                $errors[] = 'Já existe uma conta com este e-mail. Faça login.';
+            $globalExisting = one('SELECT * FROM clients WHERE LOWER(email)=? AND password_hash IS NOT NULL LIMIT 1', [$email]);
+            $existing = one('SELECT * FROM clients WHERE salon_id=? AND LOWER(email)=?', [$s['id'], $email]);
+            if ($globalExisting) {
+                $errors[] = 'Já existe uma conta com este e-mail (ela já funciona em todos os salões). Clique em Entrar.';
             } elseif ($existing) {
                 q('UPDATE clients SET name=?, phone=?, password_hash=? WHERE id=?', [$name, $phone, $hash, $existing['id']]);
                 $id = (int)$existing['id'];
@@ -283,11 +286,15 @@ function site_account(string $action): void
         redirect(s_url('entrar'));
     }
 
+    $baseClient = authenticated_client_base() ?: $client;
+    $clientIds  = client_account_ids($baseClient);
+    $inPh       = implode(',', array_fill(0, count($clientIds), '?'));
+
     if ($action === 'cancelar' && is_post()) {
         csrf_check();
         $a = one(
-            "SELECT * FROM appointments WHERE id=? AND salon_id=? AND client_id=? AND status IN ('agendado','confirmado')",
-            [(int)input('id'), $s['id'], $client['id']]
+            "SELECT * FROM appointments WHERE id=? AND client_id IN ($inPh) AND status IN ('agendado','confirmado')",
+            array_merge([(int)input('id')], $clientIds)
         );
         if ($a && strtotime($a['start_at']) > time()) {
             q("UPDATE appointments SET status='cancelado' WHERE id=?", [$a['id']]);
@@ -314,7 +321,8 @@ function site_account(string $action): void
             flash('error', 'Informe um e-mail válido.');
             redirect(s_url('minha-conta?aba=perfil'));
         }
-        if (one('SELECT id FROM clients WHERE salon_id=? AND email=? AND id<>?', [$s['id'], $email, $client['id']])) {
+        $conflict = one("SELECT id FROM clients WHERE LOWER(email)=? AND id NOT IN ($inPh) LIMIT 1", array_merge([$email], $clientIds));
+        if ($conflict) {
             flash('error', 'Este e-mail já está vinculado a outro cadastro.');
             redirect(s_url('minha-conta?aba=perfil'));
         }
@@ -327,14 +335,14 @@ function site_account(string $action): void
         }
 
         q(
-            'UPDATE clients SET name=?, email=?, phone=?, birthdate=?, photo=?, notes=? WHERE id=? AND salon_id=?',
-            [$name, $email, $phone, $birth, $photo, $notes, $client['id'], $s['id']]
+            "UPDATE clients SET name=?, email=?, phone=?, birthdate=?, photo=?, notes=? WHERE id IN ($inPh)",
+            array_merge([$name, $email, $phone, $birth, $photo, $notes], $clientIds)
         );
 
         $np = (string)input('new_password');
         if ($np !== '') {
             $cur = (string)input('current_password');
-            if (!password_verify($cur, (string)$client['password_hash'])) {
+            if (!password_verify($cur, (string)$baseClient['password_hash'])) {
                 flash('error', 'Para alterar a senha, informe sua senha atual corretamente.');
                 redirect(s_url('minha-conta?aba=perfil'));
             }
@@ -343,11 +351,11 @@ function site_account(string $action): void
                 redirect(s_url('minha-conta?aba=perfil'));
             }
             $newHash = password_hash($np, PASSWORD_DEFAULT);
-            q('UPDATE clients SET password_hash=? WHERE id=?', [$newHash, $client['id']]);
-            auth_refresh_sig('client', (int)$client['id'], (int)$s['id'], $newHash);
+            q("UPDATE clients SET password_hash=? WHERE id IN ($inPh)", array_merge([$newHash], $clientIds));
+            auth_refresh_sig('client', (int)$baseClient['id'], (int)$baseClient['salon_id'], $newHash);
         }
 
-        flash('success', 'Informações do seu perfil atualizadas com sucesso!');
+        flash('success', 'Informações do seu perfil atualizadas em todos os salões!');
         redirect(s_url('minha-conta?aba=perfil'));
     }
 
@@ -357,20 +365,22 @@ function site_account(string $action): void
         $themes   = site_themes();
         if (!isset($themes[$themeKey])) $themeKey = 'padrao';
         $dbVal = $themeKey === 'padrao' ? null : $themeKey;
-        q('UPDATE clients SET theme_preference=? WHERE id=? AND salon_id=?', [$dbVal, $client['id'], $s['id']]);
+        q("UPDATE clients SET theme_preference=? WHERE id IN ($inPh)", array_merge([$dbVal], $clientIds));
         $_SESSION['theme'] = $themeKey;
         flash('success', 'Visual do site atualizado para "' . $themes[$themeKey]['label'] . '"!');
         redirect(s_url('minha-conta?aba=configuracoes'));
     }
 
     $rows = all(
-        'SELECT a.*, sv.name service_name, sv.category service_category, sv.duration_min,
+        "SELECT a.*, sl.name salon_name, sl.slug salon_slug, sl.address salon_address,
+                sv.name service_name, sv.category service_category, sv.duration_min,
                 p.name pro_name, p.role_title pro_role, p.photo pro_photo, p.work_location pro_location, p.location_city pro_city
          FROM appointments a
+         JOIN salons sl ON sl.id=a.salon_id
          JOIN services sv ON sv.id=a.service_id
          JOIN professionals p ON p.id=a.professional_id
-         WHERE a.salon_id=? AND a.client_id=? ORDER BY a.start_at DESC',
-        [$s['id'], $client['id']]
+         WHERE a.client_id IN ($inPh) ORDER BY a.start_at DESC",
+        $clientIds
     );
     $upcoming = array_reverse(array_values(array_filter($rows, fn($a) =>
         in_array($a['status'], ['agendado', 'confirmado'], true) && strtotime($a['end_at']) >= time())));
@@ -378,8 +388,9 @@ function site_account(string $action): void
     $activeTab = (string)input('aba', 'servicos');
     $themes = site_themes();
     $currentTheme = active_theme_key();
+    $allSalons = all('SELECT id, slug, name, address, primary_color FROM salons WHERE active=1 ORDER BY id');
 
     // Recarrega dados frescos do cliente
-    $client = one('SELECT * FROM clients WHERE id=? AND salon_id=?', [$client['id'], $s['id']]);
-    view('site/account', compact('s', 'client', 'upcoming', 'history', 'rows', 'activeTab', 'themes', 'currentTheme'), 'site');
+    $client = one('SELECT * FROM clients WHERE id=?', [$client['id']]) ?: $client;
+    view('site/account', compact('s', 'client', 'upcoming', 'history', 'rows', 'activeTab', 'themes', 'currentTheme', 'allSalons'), 'site');
 }

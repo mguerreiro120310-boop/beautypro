@@ -1,6 +1,8 @@
 <?php if (!defined('BEAUTYPRO')) { http_response_code(403); exit('Acesso negado.'); }
 $s = $GLOBALS['salon'];
 $admin = current_admin();
+$isSuperHere = !empty($admin['is_super_override']);
+$allSalonsNav = $isSuperHere ? all('SELECT id, slug, name FROM salons ORDER BY name') : [];
 $cur = trim(substr(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), strlen(s_url('admin'))), '/');
 $menu = [
     '' => ['Dashboard', '<path d="M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z"/>'],
@@ -36,8 +38,11 @@ $menu = [
     <?php endforeach; ?>
   </nav>
   <div class="sb-foot">
+    <?php if ($isSuperHere): ?>
+      <a href="<?= url('admin') ?>" style="color:#ffd1dc;font-weight:600">← Admin Geral</a>
+    <?php endif; ?>
     <a href="<?= s_url() ?>" target="_blank">Ver site ↗</a>
-    <a href="<?= s_url('admin/sair') ?>">Sair</a>
+    <a href="<?= url('logout.php') ?>">Sair</a>
   </div>
 </aside>
 <div class="sb-overlay" onclick="document.body.classList.remove('sb-open')"></div>
@@ -47,6 +52,18 @@ $menu = [
     <button class="sb-toggle" onclick="document.body.classList.toggle('sb-open')" aria-label="Menu">☰</button>
     <h1><?= e($menu[$cur][0] ?? 'Painel') ?></h1>
     <div class="topbar-user">
+      <?php if ($isSuperHere): ?>
+        <a href="<?= url('admin') ?>" class="btn btn-sm btn-primary">← Voltar ao Admin Geral</a>
+        <?php if (count($allSalonsNav) > 1): ?>
+          <select class="sel-sm" onchange="if(this.value)window.location.href=this.value" aria-label="Alternar salão">
+            <?php foreach ($allSalonsNav as $asn): ?>
+              <option value="<?= e(url($asn['slug'] . '/admin')) ?>" <?= (int)$asn['id'] === (int)$s['id'] ? 'selected' : '' ?>>
+                Salão: <?= e($asn['name']) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+        <?php endif; ?>
+      <?php endif; ?>
       <span class="date"><?= weekday_name((int)date('w')) ?>, <?= date('d/m/Y') ?></span>
       <div class="user-chip"><span><?= e(initials($admin['name'])) ?></span><?= e(explode(' ', $admin['name'])[0]) ?></div>
     </div>

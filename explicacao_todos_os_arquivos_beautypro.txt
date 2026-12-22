@@ -1,0 +1,392 @@
+================================================================================
+GUIA COMPLETO DE PASTAS E ARQUIVOS DO SISTEMA BEAUTYPRO
+Diretorio raiz: C:\xampp\htdocs\beautypro
+================================================================================
+
+VISAO GERAL DA ARQUITETURA:
+O projeto BeautyPro segue uma estrutura enxuta na raiz: todos os arquivos PHP
+ficam diretamente na pasta principal "C:\xampp\htdocs\beautypro" com nomes em
+portugues descrevendo sua funcao exata, existindo apenas duas subpastas do
+sistema ("assets" e "uploads"), alem da pasta oculta ".git" do controle de
+versao.
+
+================================================================================
+1. PASTAS DO PROJETO
+================================================================================
+
+[assets\]
+  Unica subpasta de recursos visuais e scripts estaticos do front-end.
+  Subpastas e arquivos internos:
+  - assets\css\site.css
+      Folha de estilos principal das paginas publicas (vitrine multi-salao,
+      site de cada salao, busca inteligente, assistente de agendamento em
+      etapas, area publica/cadastro do cliente e barra inferior mobile).
+  - assets\css\admin.css
+      Folha de estilos dos paineis autenticados e telas de login (login.php,
+      dashboard.php, Area do Profissional, Admin do Salao e Controle Total
+      /admin), incluindo tabelas, cartoes de metricas, abas e temas de cores.
+  - assets\js\site.js
+      Script JavaScript do site publico e area do cliente: controla menu mobile,
+      pesquisa inteligente instantanea com sinonimos e faixa de preco, etapas
+      dinamicas do agendamento online (servico -> profissional -> dia -> hora),
+      pre-visualizacao de foto e troca imediata do tema visual.
+  - assets\js\admin.js
+      Script JavaScript dos paineis internos: gerencia formularios divididos em
+      etapas, contadores de caracteres em tempo real, preview de upload de
+      imagens, botao de copiar link do perfil, seletores de cor e confirmacoes
+      de seguranca antes de exclusoes.
+  - assets\icon.svg
+      Icone vetorial oficial da marca BeautyPro (usado como favicon na aba do
+      navegador e icone do aplicativo PWA no celular).
+
+[uploads\]
+  Unica subpasta destinada aos arquivos de imagem enviados pelos usuarios.
+  Subpastas e arquivos internos:
+  - uploads\.htaccess
+      Regra de seguranca do Apache que proibe listagem de arquivos da pasta e
+      bloqueia a execucao de qualquer script (.php, .phtml, .exe, .sh, etc.)
+      dentro de uploads, permitindo servir somente imagens.
+  - uploads\.gitkeep
+      Arquivo marcador vazio para garantir que a pasta uploads exista no Git
+      mesmo sem subir fotos locais de teste.
+  - uploads\s1\ (ex.: uploads\s1\719eb0349421d9eb3acd.jpg)
+      Subpastas criadas automaticamente por salao ("s1" = salao ID 1) para
+      guardar fotos de perfil de profissionais, clientes, logotipos e capas.
+
+[.git\] (pasta oculta)
+  Repositorio interno do Git responsavel pelo historico de commits e conexao
+  com o GitHub/Render. Bloqueada contra acesso externo via .htaccess.
+
+================================================================================
+2. OS 5 PHPs BASE DO SISTEMA (NA RAIZ)
+================================================================================
+
+- conexao.php
+    Modulo central de conexao com o banco de dados MySQL via PDO. Define a
+    funcao singleton db() e as funcoes seguras de consulta preparada q(),
+    one() e all(). Bloqueado contra acesso HTTP direto (retorna 403).
+
+- index.php
+    Ponto de entrada unico e roteador principal do site. Recebe todas as URLs
+    amigaveis, aplica cabecalhos HTTP de seguranca e encaminha a requisicao
+    para o controlador correspondente (vitrine, salao, cliente, profissional,
+    admin do salao ou /admin geral).
+
+- login.php
+    Tela e processamento unificado de login. Permite autenticar contas de
+    Cliente, Profissional, Administrador de Salao e Administrador Geral
+    (/admin) com identificacao automatica ou selecao de perfil, protecao CSRF,
+    limite de tentativas e redirecionamento para o dashboard.php.
+
+- dashboard.php
+    Painel central autenticado. Bloqueia visitantes nao logados (enviando para
+    login.php), consulta indicadores ao vivo no MySQL via conexao.php e exibe
+    metricas, atalhos rapidos e tabela de agendamentos conforme o perfil ativo.
+
+- logout.php
+    Script central de encerramento de sessao. Limpa os dados de autenticacao e
+    tema da sessao, regenera o ID de sessao contra fixacao e redireciona o
+    usuario com aviso de saida segura.
+
+- cadastro.php
+    Central unificada e intuitiva de cadastro na raiz (/cadastro.php ou
+    /cadastro). Oferece 3 opcoes claras em uma unica tela: Cadastrar Cliente
+    (conta unica que vale em todos os saloes), Cadastrar Profissional (vinculo
+    a um salao) e Cadastrar Salao (cria novo estabelecimento + painel admin).
+
+================================================================================
+3. NUCLEO AUXILIAR, REGRAS E BANCO DE DADOS (NA RAIZ)
+================================================================================
+
+- php_configuracao.php
+    Centraliza os parametros do sistema e credenciais do MySQL: em producao
+    (Render/Docker) le variaveis de ambiente (DB_HOST, DB_PORT, DB_NAME,
+    DB_USER, DB_PASS); localmente no XAMPP conecta automaticamente em
+    127.0.0.1 na porta 3308 (banco "beautypro", usuario "root").
+
+- php_funcoes_gerais.php
+    Biblioteca geral do sistema: carrega conexao.php, inicia a sessao PHP,
+    monta URLs relativas (base_path, url, s_url, asset), gera e valida tokens
+    CSRF, gerencia a sessao autenticada assinada com SHA-256 (impedindo mistura
+    entre perfis), valida uploads de imagens, aplica os 7 temas de cores
+    personalizaveis e mantem o MAPA_TELAS que liga cada tela ao seu arquivo PHP.
+
+- php_regras_agendamento.php
+    Motor de agenda: calcula dias e horarios disponiveis cruzando funcionamento
+    do salao, expediente e pausa de almoco do profissional, duracao do servico
+    e horarios ja ocupados; grava e remarca agendamentos usando transacao SQL
+    com trava anti-conflito (SELECT ... FOR UPDATE).
+
+- php_pesquisa_inteligente.php
+    Motor de busca inteligente: normaliza acentos, expande sinonimos do ramo de
+    beleza (ex.: unha -> manicure/pedicure/gel; luzes -> coloracao/mechas),
+    interpreta limites de preco ("ate 100", "barato") e classifica servicos e
+    profissionais por relevancia.
+
+- banco_dados_estrutura.sql
+    Estrutura SQL completa das 8 tabelas do sistema: salons, salon_photos,
+    users, professionals, services, professional_services, clients e
+    appointments, com chaves estrangeiras e indices.
+
+- php_instalador_banco_dados.php
+    Instalador via linha de comando (CLI) que cria o banco MySQL, executa o
+    banco_dados_estrutura.sql e insere os dados iniciais de demonstracao
+    (super-admin, saloes, equipe, servicos, clientes e agendamentos).
+
+================================================================================
+4. CONTROLADORES DE REGRAS DE NEGOCIO (NA RAIZ)
+================================================================================
+
+- php_controlador_plataforma.php
+    Controla a vitrine inicial multi-salao (/) e a area de criacao de novas
+    unidades/saloes (/plataforma).
+
+- php_controlador_site_e_area_cliente.php
+    Controla as paginas publicas de cada salao (inicio, catalogo de servicos,
+    pagina publica interativa de profissional, agendamento online e APIs JSON
+    de dias/horarios) e toda a Area do Cliente (login, cadastro, servicos
+    solicitados, cancelamento, remarcacao, edicao de perfil e escolha de tema).
+
+- php_controlador_area_profissional.php
+    Controla o portal exclusivo do profissional (sem privilegios de admin):
+    entrada global (/profissional), login/cadastro, gestao da propria agenda,
+    vinculo e cadastro de servicos proprios, configuracao de dias/horarios de
+    atendimento, local de trabalho, perfil publico e tema visual individual.
+
+- php_controlador_admin_salao.php
+    Controla o painel administrativo individual de cada salao (/{salao}/admin):
+    login do gestor da unidade, agenda completa, cadastro de clientes, catalogo
+    de servicos e precos, equipe de funcionarios, relatorio de faturamento e
+    comissoes, galeria de fotos e identidade visual do salao.
+
+- php_controlador_admin_geral.php
+    Controla o espaco interno Master (/admin ao final do dominio), dando ao
+    administrador geral visao e controle total sobre todo o site: rankings de
+    quais profissionais tem mais clientes, mais servicos e maior receita,
+    edicao completa, redefinicao de senha, suspensao e exclusao permanente de
+    profissionais, servicos, clientes, agendamentos e saloes.
+
+================================================================================
+5. LAYOUTS BASE E PAGINA DE ERRO (NA RAIZ)
+================================================================================
+
+- php_layout_site_publico.php
+    Moldura visual das paginas publicas do salao e da Area do Cliente (barra
+    superior, mensagens toast, rodape, botao WhatsApp e barra mobile inferior).
+
+- php_layout_area_profissional.php
+    Moldura visual do Portal do Profissional, com menu lateral intuitivo,
+    atalho para o perfil publico e botao para retornar ao site do salao.
+
+- php_layout_admin_salao.php
+    Moldura visual com menu lateral do painel administrativo de um salao
+    especifico (/{salao}/admin).
+
+- php_layout_admin_geral.php
+    Moldura visual executiva do espaco interno /admin de Controle Total.
+
+- php_layout_simples.php
+    Moldura HTML enxuta usada para paginas independentes e telas de aviso.
+
+- php_pagina_erro.php
+    Tela amigavel exibida em erros 404 (pagina nao encontrada), 503 (salao
+    temporariamente indisponivel) ou avisos de conexao com o banco de dados.
+
+================================================================================
+6. TELAS DA VITRINE, SITE PUBLICO E AREA DO CLIENTE (NA RAIZ)
+================================================================================
+
+- php_pagina_inicial_plataforma.php
+    Vitrine principal do BeautyPro (/): busca inteligente global, botoes de
+    acesso ao login.php / dashboard.php e listagem dos saloes parceiros.
+
+- php_login_plataforma.php
+    Tela de login para o painel multi-salao (/plataforma).
+
+- php_painel_saloes_plataforma.php
+    Tela para cadastrar novos saloes/unidades e acessar seus links.
+
+- php_pagina_inicial_site.php
+    Pagina inicial de um salao (/{salao}): banner principal, slogan, busca
+    inteligente do salao, categorias de servicos e cards interativos da equipe.
+
+- php_servicos_precos_site.php
+    Pagina de catalogo completo de servicos e precos do salao (/{salao}/servicos)
+    com filtro por categoria e busca instantanea.
+
+- php_perfil_publico_profissional_site.php
+    Pagina publica individual de cada profissional (/{salao}/equipe/{id}),
+    mostrando foto, especialidades, biografia, local de atendimento, dias e
+    horarios disponiveis e lista dos servicos que realiza com botao de agendar.
+
+- php_agendamento_site.php
+    Tela interativa de agendamento online em 4 passos (/{salao}/agendar):
+    1. Escolher servico -> 2. Escolher profissional -> 3. Data e horario ->
+    4. Confirmar agendamento.
+
+- php_entrada_global_area_cliente.php
+    Entrada global do cliente (/cliente) com login direto e atalhos para criar
+    conta em qualquer salao ativo.
+
+- php_login_area_cliente.php
+    Tela de login da cliente dentro de um salao especifico (/{salao}/entrar).
+
+- php_cadastro_area_cliente.php
+    Tela de criacao de conta da cliente (/{salao}/cadastro) com validacao e
+    limites de caracteres.
+
+- php_minha_conta_area_cliente.php
+    Painel autenticado da cliente (/{salao}/minha-conta) com 3 abas:
+    1. Servicos Solicitados (consultar, remarcar ou cancelar horarios);
+    2. Meu Perfil (alterar foto, nome, telefone, nascimento e senha);
+    3. Aparencia do Site (escolher tema visual azul, verde, rosa, etc.).
+
+================================================================================
+7. TELAS DA AREA DO PROFISSIONAL (NA RAIZ)
+================================================================================
+
+- php_entrada_global_area_profissional.php
+    Entrada global (/profissional) para login rapido do profissional ou
+    criacao de novo espaco/perfil profissional em etapas.
+
+- php_login_area_profissional.php
+    Tela de login do profissional em um salao (/{salao}/profissional/entrar).
+
+- php_cadastro_area_profissional.php
+    Tela de cadastro de novo profissional na equipe do salao
+    (/{salao}/profissional/cadastro).
+
+- php_agenda_area_profissional.php
+    Painel principal de agenda do profissional (/{salao}/profissional): mostra
+    atendimentos do dia e futuros com botoes para confirmar, concluir, marcar
+    falta ou cancelar.
+
+- php_servicos_area_profissional.php
+    Tela de servicos do profissional (/{salao}/profissional/servicos), dividida
+    de forma intuitiva entre "Servicos disponiveis" (vincular/desvincular e
+    editar servicos criados por ele) e "Adicionar servicos".
+
+- php_horarios_area_profissional.php
+    Tela onde o profissional define seus dias da semana trabalhados, horario de
+    entrada/saida e intervalo de descanso (/{salao}/profissional/horarios).
+
+- php_perfil_local_area_profissional.php
+    Tela onde o profissional edita sua foto, cargo, o que faz (especialidades e
+    bio), Instagram/telefone e local/endereco de atendimento
+    (/{salao}/profissional/perfil).
+
+- php_configuracoes_area_profissional.php
+    Tela de configuracoes da conta do profissional: escolha do tema visual do
+    seu painel (azul, verde, rosa, etc.) e alteracao de e-mail/senha
+    (/{salao}/profissional/configuracoes).
+
+================================================================================
+8. TELAS DO ADMIN INDIVIDUAL DO SALAO (NA RAIZ)
+================================================================================
+
+- php_login_admin_salao.php
+    Tela de login do administrador do salao (/{salao}/admin/entrar).
+
+- php_resumo_admin_salao.php
+    Resumo operacional diario do salao (/{salao}/admin): indicadores do dia e
+    proximos atendimentos.
+
+- php_agendamentos_admin_salao.php
+    Gestao completa da agenda do salao, filtros e novo agendamento manual.
+
+- php_clientes_admin_salao.php
+    Cadastro, listagem e edicao de clientes do salao.
+
+- php_servicos_admin_salao.php
+    Cadastro e edicao de servicos, categorias, duracoes e precos do salao.
+
+- php_profissionais_admin_salao.php
+    Cadastro e gerenciamento dos funcionarios, comissoes, turnos e servicos.
+
+- php_faturamento_admin_salao.php
+    Consulta financeira do salao: receita por periodo, ticket medio, servicos
+    mais rentaveis e comissoes por profissional.
+
+- php_configuracoes_admin_salao.php
+    Configuracao institucional da vitrine do salao: nome, slogan, cores oficiais,
+    capa, fotos do estabelecimento, endereco, contatos e expediente.
+
+================================================================================
+9. TELAS DO ESPACO INTERNO /admin — CONTROLE TOTAL (NA RAIZ)
+================================================================================
+
+- php_login_admin_geral.php
+    Tela de autenticacao exclusiva do administrador master (/admin/entrar).
+
+- php_resumo_admin_geral.php
+    Painel analitico global (/admin): faturamento total, rankings detalhados de
+    quais profissionais possuem mais clientes unicos, mais servicos e maior
+    receita, servicos mais procurados, clientes mais ativos e linha do tempo.
+
+- php_profissionais_admin_geral.php
+    Listagem, metricas individuais, edicao completa, troca de senha, suspensao
+    e exclusao permanente de qualquer perfil profissional (/admin/profissionais).
+
+- php_servicos_admin_geral.php
+    Criacao, edicao, auditoria de demanda/autoria e exclusao permanente de
+    qualquer servico do sistema (/admin/servicos).
+
+- php_clientes_admin_geral.php
+    Historico de consumo, edicao cadastral, redefinicao de senha e exclusao
+    permanente de contas de clientes (/admin/clientes).
+
+- php_agendamentos_admin_geral.php
+    Monitoramento global de todos os agendamentos com filtro por salao/data/
+    status, alteracao imediata de status e exclusao (/admin/agendamentos).
+
+- php_saloes_admin_geral.php
+    Controle completo de todos os saloes cadastrados e seus administradores,
+    incluindo criacao, edicao, pausa, acesso direto ao painel do salao e
+    exclusao de unidades (/admin/saloes).
+
+- php_conta_admin_geral.php
+    Tela para o proprio Admin Geral alterar seu nome, e-mail de login e senha
+    de acesso master (/admin/conta).
+
+================================================================================
+10. ARQUIVOS DE SERVIDOR, PWA, DOCUMENTACAO E DEPLOY (NA RAIZ)
+================================================================================
+
+- .htaccess
+    Configuracao do Apache (usada no XAMPP e no Docker/Render): define index.php
+    como entrada padrao, bloqueia acesso direto pela URL ao conexao.php, aos
+    modulos internos php_*.php, arquivos .sql/.md/.txt, scripts e arquivos
+    ocultos (.git), e envia todas as rotas amigaveis ao index.php.
+
+- manifest.webmanifest
+    Arquivo de configuracao PWA para permitir instalar o BeautyPro como
+    aplicativo na tela inicial do celular.
+
+- Dockerfile
+    Configuracao da imagem Docker (PHP 8.2 + Apache + PDO MySQL + mod_rewrite)
+    utilizada pelo Render para hospedar o sistema na nuvem.
+
+- docker-entrypoint.sh
+    Script de inicializacao do container no Render: configura a porta do Apache,
+    permissoes da pasta uploads e instala/atualiza automaticamente o banco
+    MySQL remoto quando AUTO_INSTALL_DB=1.
+
+- render.yaml
+    Arquivo declarativo (Blueprint) com a especificacao do servico web e das
+    variaveis de ambiente para deploy no Render.
+
+- .gitignore
+    Lista o que o Git deve ignorar (arquivos .env, pastas de IDE e imagens de
+    usuarios em uploads/*, mantendo apenas uploads/.gitkeep e uploads/.htaccess).
+
+- .gitattributes
+    Garante que arquivos .sh (como docker-entrypoint.sh) mantenham quebra de
+    linha padrao Linux (LF) mesmo quando salvos no Windows.
+
+- README_FUNCIONAMENTO.md
+    Resumo em Markdown do funcionamento do projeto, credenciais de demonstracao
+    e instrucoes rapidas de execucao no XAMPP.
+
+- explicacao_todos_os_arquivos_beautypro.txt
+    Este arquivo de texto: documentacao completa destrinchando a funcao de cada
+    pasta e de todos os arquivos presentes no sistema BeautyPro.

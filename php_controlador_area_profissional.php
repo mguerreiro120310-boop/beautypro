@@ -54,7 +54,7 @@ function pro_global_entry(): void
                 $error = 'E-mail inválido (máx. ' . LOGIN_EMAIL_MAX . ' caracteres).';
             } elseif (mb_strlen($pass) < LOGIN_PASS_MIN || mb_strlen($pass) > LOGIN_PASS_MAX) {
                 $error = 'A senha deve ter entre ' . LOGIN_PASS_MIN . ' e ' . LOGIN_PASS_MAX . ' caracteres.';
-            } elseif ($slug === '' || in_array($slug, ['admin', 'plataforma', 'profissional', 'cliente', 'login', 'dashboard', 'logout', 'conexao', 'assets', 'uploads', 'api-busca', 'encerrar-sessao'], true)) {
+            } elseif ($slug === '' || in_array($slug, ['admin', 'plataforma', 'profissional', 'cliente', 'login', 'dashboard', 'logout', 'cadastro', 'conexao', 'assets', 'uploads', 'api-busca', 'encerrar-sessao'], true)) {
                 $error = 'Nome do salão/espaço inválido.';
             } else {
                 if (one('SELECT id FROM salons WHERE slug=?', [$slug])) {

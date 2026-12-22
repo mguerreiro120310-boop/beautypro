@@ -51,7 +51,8 @@
         <input type="password" id="cg-pass" name="password" minlength="<?= LOGIN_PASS_MIN ?>" maxlength="<?= LOGIN_PASS_MAX ?>" data-counter required>
       </label>
       <button type="submit" class="btn btn-primary btn-block">Entrar na Minha Conta</button>
-      <a href="<?= url() ?>" class="muted small center">← Voltar à página inicial</a>
+      <a href="<?= url('cadastro.php?tipo=cliente') ?>" class="btn btn-outline btn-block">+ Cadastrar (Cliente, Profissional ou Salão)</a>
+      <a href="<?= url() ?>#saloes" class="muted small center">← Voltar para escolha de salão</a>
     </form>
   </div>
 </div>

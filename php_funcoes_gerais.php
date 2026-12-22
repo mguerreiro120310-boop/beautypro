@@ -164,6 +164,7 @@ const MAPA_TELAS = [
     'master/clients'       => 'php_clientes_admin_geral',
     'master/appointments'  => 'php_agendamentos_admin_geral',
     'master/salons'        => 'php_saloes_admin_geral',
+    'master/account'       => 'php_conta_admin_geral',
     // Plataforma
     'platform/landing'   => 'php_pagina_inicial_plataforma',
     'platform/login'     => 'php_login_plataforma',
@@ -379,13 +380,64 @@ function auth_verify_row(string $expectedRole, ?int $expectedSalonId, string $sq
     return $row;
 }
 
+/** Retorna o registro principal autenticado do cliente (válido globalmente em todos os salões) */
+function authenticated_client_base(): ?array
+{
+    $a = $_SESSION['auth'] ?? null;
+    if (!is_array($a) || ($a['role'] ?? '') !== 'client' || empty($a['id'])) return null;
+    $sid = isset($a['salon_id']) ? (int)$a['salon_id'] : null;
+    return auth_verify_row('client', $sid, 'SELECT * FROM clients WHERE id=?', [(int)$a['id']]);
+}
+
+/** Retorna todos os IDs vinculados à mesma conta de cliente em todos os salões */
+function client_account_ids(array $client): array
+{
+    $email = mb_strtolower(trim((string)($client['email'] ?? '')));
+    if ($email === '') return [(int)$client['id']];
+    $rows = all('SELECT id FROM clients WHERE LOWER(email)=?', [$email]);
+    $ids  = array_map(static fn($r) => (int)$r['id'], $rows);
+    if (!in_array((int)$client['id'], $ids, true)) $ids[] = (int)$client['id'];
+    return array_values(array_unique($ids));
+}
+
+/**
+ * Retorna o cliente autenticado no salão atual (vinculando automaticamente a mesma conta
+ * quando o cliente navega entre diferentes salões da plataforma).
+ */
 function current_client(): ?array
 {
+    $base = authenticated_client_base();
+    if (!$base) return null;
     $s = $GLOBALS['salon'] ?? null;
-    if (!$s) return null;
-    $a = $_SESSION['auth'] ?? null;
-    if (!$a || ($a['role'] ?? '') !== 'client') return null;
-    return auth_verify_row('client', (int)$s['id'], 'SELECT * FROM clients WHERE id=? AND salon_id=?', [(int)$a['id'], (int)$s['id']]);
+    if (!$s || (int)$base['salon_id'] === (int)$s['id']) {
+        return $base;
+    }
+
+    $email = mb_strtolower(trim((string)($base['email'] ?? '')));
+    if ($email === '') return $base;
+
+    $local = one('SELECT * FROM clients WHERE salon_id=? AND LOWER(email)=?', [(int)$s['id'], $email]);
+    if ($local) {
+        if (empty($local['password_hash'])) {
+            q(
+                'UPDATE clients SET name=?, phone=?, birthdate=?, photo=?, theme_preference=?, password_hash=? WHERE id=?',
+                [$base['name'], $base['phone'], $base['birthdate'], $base['photo'], $base['theme_preference'], $base['password_hash'], $local['id']]
+            );
+            $local = one('SELECT * FROM clients WHERE id=?', [$local['id']]) ?: $local;
+        }
+        return $local;
+    }
+
+    q(
+        'INSERT INTO clients (salon_id, name, email, phone, birthdate, photo, theme_preference, password_hash, notes)
+         VALUES (?,?,?,?,?,?,?,?,?)',
+        [
+            (int)$s['id'], $base['name'], $email, $base['phone'], $base['birthdate'],
+            $base['photo'], $base['theme_preference'], $base['password_hash'], $base['notes'],
+        ]
+    );
+    $newId = (int)db()->lastInsertId();
+    return one('SELECT * FROM clients WHERE id=?', [$newId]) ?: $base;
 }
 
 function current_pro(): ?array
@@ -399,6 +451,11 @@ function current_pro(): ?array
 
 function current_admin(): ?array
 {
+    // O Admin Geral possui poder total e acesso direto a TODOS os salões sem perder sua sessão
+    if ($super = current_super()) {
+        $super['is_super_override'] = true;
+        return $super;
+    }
     $s = $GLOBALS['salon'] ?? null;
     if (!$s) return null;
     $a = $_SESSION['auth'] ?? null;
@@ -432,7 +489,7 @@ function active_identity(): ?array
     };
     if (!$row) return null;
 
-    $labels = ['client' => 'Cliente', 'pro' => 'Profissional', 'admin' => 'Administrador do Salão', 'super' => 'Super-Admin'];
+    $labels = ['client' => 'Cliente', 'pro' => 'Profissional', 'admin' => 'Administrador do Salão', 'super' => 'Admin Geral (Controle Total)'];
     $panelUrl = match ($role) {
         'client' => $salon ? url($salon['slug'] . '/minha-conta') : url(),
         'pro'    => $salon ? url($salon['slug'] . '/profissional') : url('profissional'),
@@ -446,7 +503,7 @@ function active_identity(): ?array
         'name'       => $row['name'],
         'email'      => $row['email'] ?? '',
         'salon_id'   => $sid,
-        'salon_name' => $salon['name'] ?? 'Plataforma',
+        'salon_name' => $role === 'client' ? 'Acesso em todos os salões' : ($salon['name'] ?? 'Plataforma'),
         'panel_url'  => $panelUrl,
         'logout_url' => url('logout.php'),
     ];

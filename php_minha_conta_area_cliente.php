@@ -17,8 +17,9 @@ $totalSpent = array_sum(array_map(fn($r) => $r['status'] === 'concluido' ? (floa
       </div>
     </div>
     <div class="account-actions">
+      <a href="<?= url() ?>#saloes" class="btn btn-outline">← Escolher Salão</a>
       <a href="<?= s_url('agendar') ?>" class="btn btn-primary">+ Solicitar Serviço</a>
-      <a href="<?= s_url('sair') ?>" class="btn btn-outline">Sair</a>
+      <a href="<?= url('logout.php') ?>" class="btn btn-outline">Sair</a>
     </div>
   </div>
 </section>
@@ -33,6 +34,22 @@ $totalSpent = array_sum(array_map(fn($r) => $r['status'] === 'concluido' ? (floa
 
     <!-- ABA 1: SERVIÇOS SOLICITADOS -->
     <div data-tab-pane="servicos" <?= $tab === 'servicos' ? '' : 'hidden' ?>>
+      <?php if (!empty($allSalons) && count($allSalons) > 1): ?>
+      <div class="card" style="margin-bottom:22px;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--soft)">
+        <div>
+          <strong style="font-size:15px">Sua conta vale em todos os salões</strong>
+          <p class="small muted" style="margin:2px 0 0">Alterne livremente entre os salões parceiros sem precisar fazer outro login:</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <?php foreach ($allSalons as $sl): ?>
+            <a href="<?= url($sl['slug']) ?>" class="btn btn-sm <?= (int)$sl['id'] === (int)$s['id'] ? 'btn-primary' : 'btn-outline' ?>">
+              <?= e($sl['name']) ?><?= (int)$sl['id'] === (int)$s['id'] ? ' (atual)' : ' →' ?>
+            </a>
+          <?php endforeach; ?>
+        </div>
+      </div>
+      <?php endif; ?>
+
       <div class="client-stats">
         <div class="card client-stat"><span>Solicitações ativas</span><strong><?= count($upcoming) ?></strong></div>
         <div class="card client-stat"><span>Serviços concluídos</span><strong><?= $doneCount ?></strong></div>
@@ -48,7 +65,9 @@ $totalSpent = array_sum(array_map(fn($r) => $r['status'] === 'concluido' ? (floa
       <?php endif; ?>
 
       <?php foreach ($upcoming as $a):
-        $loc = trim(($a['pro_location'] ?: $s['address']) . ($a['pro_city'] ? ' · ' . $a['pro_city'] : ''));
+        $aSlug = $a['salon_slug'] ?? $s['slug'];
+        $aSalonName = $a['salon_name'] ?? $s['name'];
+        $loc = trim(($a['pro_location'] ?: ($a['salon_address'] ?? $s['address'])) . ($a['pro_city'] ? ' · ' . $a['pro_city'] : ''));
       ?>
         <div class="appt-card">
           <div class="appt-date">
@@ -59,14 +78,15 @@ $totalSpent = array_sum(array_map(fn($r) => $r['status'] === 'concluido' ? (floa
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
               <h3><?= e($a['service_name']) ?></h3>
               <span class="badge badge-<?= e($a['status']) ?>"><?= status_label($a['status']) ?></span>
+              <a href="<?= url($aSlug) ?>" class="badge" style="background:var(--soft);color:var(--primary);text-decoration:none"><?= e($aSalonName) ?></a>
             </div>
             <p><?= weekday_name((int)date('w', strtotime($a['start_at']))) ?>, <?= dt_br($a['start_at'], 'd/m/Y') ?> das <?= dt_br($a['start_at'], 'H:i') ?> às <?= dt_br($a['end_at'], 'H:i') ?> (<?= (int)$a['duration_min'] ?> min)</p>
-            <p style="margin-top:2px">Profissional: <a href="<?= s_url('equipe/' . (int)$a['professional_id']) ?>"><strong><?= e($a['pro_name']) ?></strong></a><?= $loc ? ' · Local: ' . e($loc) : '' ?></p>
+            <p style="margin-top:2px">Profissional: <a href="<?= url($aSlug . '/equipe/' . (int)$a['professional_id']) ?>"><strong><?= e($a['pro_name']) ?></strong></a><?= $loc ? ' · Local: ' . e($loc) : '' ?></p>
             <strong style="color:var(--dark);font-size:16px"><?= money($a['price']) ?></strong>
           </div>
           <?php if (strtotime($a['start_at']) > time()): ?>
           <div class="appt-actions">
-            <a class="btn btn-outline btn-sm" href="<?= s_url('agendar?remarcar=' . $a['id']) ?>">Remarcar</a>
+            <a class="btn btn-outline btn-sm" href="<?= url($aSlug . '/agendar?remarcar=' . $a['id']) ?>">Remarcar</a>
             <form method="post" action="<?= s_url('minha-conta/cancelar') ?>" onsubmit="return confirm('Confirmar o cancelamento deste serviço solicitado?')">
               <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$a['id'] ?>">
               <button type="submit" class="btn btn-link danger btn-sm">Cancelar solicitação</button>
@@ -79,12 +99,12 @@ $totalSpent = array_sum(array_map(fn($r) => $r['status'] === 'concluido' ? (floa
       <?php if ($history): ?>
         <h2 class="h-sm" style="margin-top:32px">Histórico de serviços solicitados</h2>
         <div class="history">
-          <?php foreach ($history as $a): ?>
+          <?php foreach ($history as $a): $aSlug = $a['salon_slug'] ?? $s['slug']; ?>
             <div class="history-row">
               <span><strong><?= dt_br($a['start_at'], 'd/m/Y') ?></strong> · <?= dt_br($a['start_at'], 'H:i') ?></span>
-              <span><strong><?= e($a['service_name']) ?></strong> · <?= e($a['pro_name']) ?> (<?= money($a['price']) ?>)</span>
+              <span><strong><?= e($a['service_name']) ?></strong> · <?= e($a['pro_name']) ?> · <em><?= e($a['salon_name'] ?? $s['name']) ?></em> (<?= money($a['price']) ?>)</span>
               <span class="badge badge-<?= e($a['status']) ?>"><?= status_label($a['status']) ?></span>
-              <a class="btn btn-outline btn-sm" href="<?= s_url('agendar?servico=' . $a['service_id']) ?>">Solicitar novamente</a>
+              <a class="btn btn-outline btn-sm" href="<?= url($aSlug . '/agendar?servico=' . $a['service_id']) ?>">Solicitar novamente</a>
             </div>
           <?php endforeach; ?>
         </div>
